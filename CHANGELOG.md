@@ -1,3 +1,7 @@
+# 1.4.0 — 2026-11-29
+
+- Dodano Pana do katalogu Games Chest z ikoną i nazwami w dziesięciu językach.
+
 # 1.3.16 — 2026-11-23
 
 - Podpis Gomoku w katalogu używa lokalnej nazwy gry we wszystkich dziesięciu językach.
