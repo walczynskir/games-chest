@@ -1,3 +1,7 @@
+## 1.5.1
+
+- Kafelek Tysiąca prowadzi do thousand.games-chest.com.
+
 ## 1.5.0
 
 - Dodano Tysiąca do katalogu Games Chest z ikoną „1000” i nazwą w dziesięciu językach.
