@@ -28,6 +28,7 @@
   const labels = {
     kierki: ["Kierki", "Barbu-King", "Barbu", "Barbu", "凯尔基", "क्येर्की", "Barbu", "باربو كينغ", "Barbu", "Кєркі"],
     pan: ["Pan", "Pan — Polish Card Game", "Pan — Juego de cartas polaco", "Pan — Polnisches Kartenspiel", "潘 — 波兰纸牌游戏", "पान — पोलिश ताश का खेल", "Pan — Jeu de cartes polonais", "بان — لعبة ورق بولندية", "Pan — Gioco di carte polacco", "Пан — польська карткова гра"],
+    tysiac: ["Tysiąc", "Thousand", "Mil", "Tausend", "一千分", "हज़ार", "Mille", "الألف", "Mille", "Тисяча"],
     gomoku: ["Pięć w rzędzie", "Five in a Row", "Cinco en raya", "Fünf in einer Reihe", "五子棋", "पाँच एक पंक्ति में", "Cinq en ligne", "خمسة على التوالي", "Cinque in fila", "П’ять у ряд"],
     garibaldka: ['Garibaldka', 'Russian Bank', 'Crapé', 'Streitpatience', '双人接龙', 'दो खिलाड़ियों का सॉलिटेयर', 'Crapette', 'طنج', 'Crapette', 'Гарібальдка'],
     sudoku: ["Sudoku (krok po kroku)", "Sudoku (step by step)", "Sudoku (paso a paso)", "Sudoku (Schritt für Schritt)", "Sudoku（循序渐进）", "Sudoku (कदम दर कदम)", "Sudoku (pas à pas)", "Sudoku (خطوة بخطوة)", "Sudoku (passo dopo passo)", "Sudoku (крок за кроком)"],

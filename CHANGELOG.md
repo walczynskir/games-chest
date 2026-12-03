@@ -1,3 +1,7 @@
+## 1.5.0
+
+- Dodano Tysiąca do katalogu Games Chest z ikoną „1000” i nazwą w dziesięciu językach.
+
 # 1.4.0 — 2026-11-29
 
 - Dodano Pana do katalogu Games Chest z ikoną i nazwami w dziesięciu językach.
