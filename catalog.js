@@ -26,6 +26,7 @@
   };
   // Each row follows the language order in DominoLocales.languages.
   const labels = {
+    dicePoker: ["Poker kościany","Dice Poker","Póquer de dados","Würfelpoker","骰子扑克","पासा पोकर","Poker aux dés","بوكر النرد","Poker con dadi","Покер на кубиках"],
     kierki: ["Kierki", "Barbu-King", "Barbu", "Barbu", "凯尔基", "क्येर्की", "Barbu", "باربو كينغ", "Barbu", "Кєркі"],
     pan: ["Pan", "Pan — Polish Card Game", "Pan — Juego de cartas polaco", "Pan — Polnisches Kartenspiel", "潘 — 波兰纸牌游戏", "पान — पोलिश ताश का खेल", "Pan — Jeu de cartes polonais", "بان — لعبة ورق بولندية", "Pan — Gioco di carte polacco", "Пан — польська карткова гра"],
     tysiac: ["Tysiąc", "Thousand", "Mil", "Tausend", "一千分", "हज़ार", "Mille", "الألف", "Mille", "Тисяча"],

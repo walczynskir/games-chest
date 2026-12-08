@@ -1,3 +1,7 @@
+## 1.6.0
+
+- Dodano Poker kościany z nazwą w dziesięciu językach.
+
 ## 1.5.1
 
 - Kafelek Tysiąca prowadzi do thousand.games-chest.com.

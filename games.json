@@ -86,5 +86,20 @@
     "hi": "हज़ार",
     "zh-Hans": "一千分",
     "icon": "tysiac-icon.svg"
+  },
+  {
+    "id": "dice-poker",
+    "url": "https://dice-poker.walczynskir.chatgpt.site/",
+    "pl": "Poker kościany",
+    "en": "Dice Poker",
+    "de": "Würfelpoker",
+    "es": "Póquer de dados",
+    "fr": "Poker aux dés",
+    "it": "Poker con dadi",
+    "uk": "Покер на кубиках",
+    "ar": "بوكر النرد",
+    "hi": "पासा पोकर",
+    "zh-Hans": "骰子扑克",
+    "icon": "dice-poker-icon.svg"
   }
 ]
