@@ -1,3 +1,7 @@
+## 1.6.1
+
+- Kafelek Pokera kościanego prowadzi do dice-poker.games-chest.com.
+
 ## 1.6.0
 
 - Dodano Poker kościany z nazwą w dziesięciu językach.
