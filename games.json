@@ -101,5 +101,12 @@
     "hi": "पासा पोकर",
     "zh-Hans": "骰子扑克",
     "icon": "dice-poker-icon.svg"
+  },
+  {
+    "id": "358",
+    "url": "https://358.games-chest.com/",
+    "pl": "3–5–8",
+    "en": "3–5–8",
+    "icon": "358-icon.png"
   }
 ]

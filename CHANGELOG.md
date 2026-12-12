@@ -1,3 +1,7 @@
+## 1.7.0
+
+- Dodano 3–5–8 z ikoną instalowanej gry i linkiem do stabilnej wersji 1.0.0.
+
 ## 1.6.1
 
 - Kafelek Pokera kościanego prowadzi do dice-poker.games-chest.com.
