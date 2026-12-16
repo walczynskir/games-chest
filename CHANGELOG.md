@@ -1,3 +1,7 @@
+## 1.8.0
+
+- Dodano Farkle z ikoną używaną w nagłówku i instalowanej grze.
+
 ## 1.7.0
 
 - Dodano 3–5–8 z ikoną instalowanej gry i linkiem do stabilnej wersji 1.0.0.

@@ -108,5 +108,12 @@
     "pl": "3–5–8",
     "en": "3–5–8",
     "icon": "358-icon.png"
+  },
+  {
+    "id": "farkle",
+    "url": "https://walczynskir.github.io/farkle-pages/",
+    "pl": "Farkle",
+    "en": "Farkle",
+    "icon": "farkle-icon-192.png"
   }
 ]
