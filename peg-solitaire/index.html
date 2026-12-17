@@ -140,7 +140,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.1.0</span>
+    <span id="footer-version" translate="no">v0.2.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -160,7 +160,9 @@
   </dialog>
 
   <dialog id="help-dialog">
+    <strong id="help-board"></strong>
     <p data-copy="rules"></p>
+    <p data-copy="boardHelp"></p>
     <p data-copy="goalHelp"></p>
     <p data-copy="undoHelp"></p>
     <p data-copy="resume"></p>
@@ -182,10 +184,28 @@
       <div class="gc-new-game-dialog__body">
         <p id="reset-warning" data-gc-dialog-warning data-copy="abandon"></p>
         <div id="choices">
-          <label class="gc-new-game-dialog__option"><input type="radio" name="goal" value="single"><span data-copy="single"></span></label>
-          <label class="gc-new-game-dialog__option"><input type="radio" name="goal" value="pattern"><span data-copy="pattern"></span></label>
+          <fieldset id="boards">
+            <legend data-copy="board"></legend>
+            <div class="board-options">
+              <label class="gc-new-game-dialog__option">
+                <input type="radio" name="variant" value="english" checked>
+                <span class="shape" aria-hidden="true"></span>
+                <span data-copy="english"></span>
+              </label>
+              <label class="gc-new-game-dialog__option">
+                <input type="radio" name="variant" value="french">
+                <span class="shape" aria-hidden="true"></span>
+                <span data-copy="french"></span>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend data-copy="target"></legend>
+            <label class="gc-new-game-dialog__option"><input type="radio" name="goal" value="single"><span data-copy="single"></span></label>
+            <label class="gc-new-game-dialog__option"><input type="radio" name="goal" value="pattern"><span data-copy="pattern"></span></label>
+          </fieldset>
           <div id="design">
-            <p data-copy="design"></p>
+            <p id="design-note"></p>
             <div class="disc" id="editor" dir="ltr"></div>
           </div>
         </div>

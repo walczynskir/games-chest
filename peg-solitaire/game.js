@@ -4,9 +4,9 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js'
 import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
 import { copy, languages } from './strings.js';
-import { fields, fieldAt, jumps, outcome, validTarget } from './engine.js';
+import { boards, initialVariant, validVariant } from './engine.js';
 import { resume, position, act, newMatch, validId } from './session.js';
-import { example } from './example.js';
+import { examples } from './example.js';
 
 const storageKey = 'peg-solitaire';
 const byId = id => document.getElementById(id);
@@ -20,12 +20,21 @@ const themeIds = [...standardIds, ...scenicIds];
 const goals = [1, 2, 3, 5, 7, 10];
 const schema = {
   game: storageKey, languages,
-  options: { undo: value => typeof value === 'boolean', target: validTarget },
+  options: { undo: value => typeof value === 'boolean', target: boards.french.validTarget, variant: validVariant },
   validProgress: data => data && typeof data.results === 'object' && data.results &&
     !Array.isArray(data.results) && Object.entries(data.results).every(([id, value]) =>
       validId(id) && ['won', 'lost'].includes(value)) &&
     Array.isArray(data.unlocked) && data.unlocked.every(theme => scenicIds.includes(theme)),
 };
+function parseBackup(source) {
+  // 0.1.0 stored only a French target. Validate the original envelope before migrating.
+  const legacy = JSON.parse(source)?.configuration?.options?.variant === undefined;
+  const { undo, target } = schema.options;
+  const data = GamesChestBackup.parse(source, legacy ? { ...schema, options: { undo, target } } : schema);
+  if (legacy) data.preferences.variant = 'french';
+  if (!boards[data.preferences.variant].validTarget(data.preferences.target)) throw Error('Invalid target');
+  return data;
+}
 function read(key) {
   try { return JSON.parse(localStorage.getItem(key)) ?? {}; }
   catch { return {}; }
@@ -34,17 +43,25 @@ const saved = read(storageKey);
 const previous = saved.preferences ?? {};
 let progress = read(storageKey + '.progress');
 if (!schema.validProgress(progress)) progress = { results: {}, unlocked: [] };
+const initial = initialVariant(previous, saved.match);
 let preferences = {
   language: languages.includes(previous.language) ? previous.language : 'pl',
   theme: [...standardIds, ...progress.unlocked].includes(previous.theme) ? previous.theme : 'classic',
   large: previous.large === true, contrast: previous.contrast === true,
-  undo: previous.undo === true, target: validTarget(previous.target) ? previous.target : [],
+  undo: previous.undo === true, variant: initial,
+  target: boards[initial].validTarget(previous.target) ? previous.target : [],
 };
-let game = resume(saved.match, preferences.target);
+let game = resume(saved.match, preferences);
 let selected = null;
 let fullscreen = false;
 let saveFailed = false;
-const labels = () => copy[preferences.language];
+function variantText(language) {
+  const text = copy[language] ?? copy.en;
+  const { opening } = examples[game.variant];
+  const format = key => text[key].replace('{opening}', opening);
+  return { ...text, rules: format('rules'), remove: format('remove'), helpExample: format('helpExample') };
+}
+const labels = () => variantText(preferences.language);
 const wins = () => Object.values(progress.results).filter(v => v === 'won').length;
 const pending = () => game.started && !progress.results[game.id];
 function unlockRewards() {
@@ -102,8 +119,10 @@ board.after(shelf);
 const drawer = mountHistoryPanel(shelf, { layout: page });
 const buttons = { undo: byId('undo'), redo: byId('redo') };
 
-function makeFields(container, handler) {
-  return fields.map(({ id, row, col }) => {
+function makeFields(container, variant, handler) {
+  container.replaceChildren();
+  container.dataset.variant = variant;
+  return boards[variant].fields.map(({ id, row, col }) => {
     const cell = document.createElement(handler ? 'button' : 'span');
     cell.className = 'cell';
     cell.dataset.field = id;
@@ -127,7 +146,8 @@ function preview(entry) {
   disc.className = 'disc';
   disc.dir = 'ltr';
   scene.append(disc);
-  makeFields(disc).forEach((cell, i) => cell.classList.toggle('filled', ![2,5,11,12,16,19,23,26,30].includes(i+1)));
+  makeFields(disc, game.variant).forEach(cell =>
+    cell.classList.toggle('filled', ![2,5,11,12,16,19,23,26,30].includes(Number(cell.dataset.field))));
   return scene;
 }
 function themes() {
@@ -150,65 +170,90 @@ const updateTheme = gallery.mountTrigger(byId('theme'), {
 const reset = byId('new-game-dialog');
 const openReset = GamesChestNewGameDialog.mount(reset, { sharedWindow: true });
 const choices = byId('choices');
-const radios = reset.querySelectorAll('input[name=goal]');
-let draft;
-const editor = makeFields(byId('editor'), id => {
-  draft = draft.includes(id) ? draft.filter(n => n !== id) : [...draft, id];
+const goalRadios = reset.querySelectorAll('input[name=goal]');
+const variants = reset.querySelectorAll('input[name=variant]');
+const chosenVariant = () => reset.querySelector('input[name=variant]:checked').value;
+const editor = byId('editor');
+let drafts;
+for (const radio of variants) {
+  const shape = radio.parentElement.querySelector('.shape');
+  for (const { row, col } of boards[radio.value].fields) {
+    const dot = document.createElement('span');
+    dot.style.gridArea = (row+1) + ' / ' + (col+1);
+    shape.append(dot);
+  }
+}
+function toggleTarget(id) {
+  const variant = chosenVariant();
+  const draft = drafts[variant];
+  drafts[variant] = draft.includes(id) ? draft.filter(n => n !== id) : [...draft, id];
   drawEditor();
-});
+}
 function drawEditor() {
-  const custom = radios[1].checked;
+  const variant = chosenVariant();
+  const draft = drafts[variant];
+  const custom = goalRadios[1].checked;
+  const rules = boards[variant];
   byId('design').hidden = !custom;
-  reset.querySelector('[value=restart]').disabled = custom && (!draft.length || !validTarget(draft));
-  editor.forEach((cell, index) => {
-    const filled = draft.includes(index + 1);
+  reset.querySelector('[value=restart]').disabled = custom && (!draft.length || !rules.validTarget(draft));
+  if (!custom) return;
+  byId('design-note').textContent = labels().design.replace('{max}', rules.full.length - 2);
+  if (editor.dataset.variant !== variant) makeFields(editor, variant, toggleTarget);
+  for (const cell of editor.children) {
+    const id = Number(cell.dataset.field);
+    const filled = draft.includes(id);
     cell.classList.toggle('filled', filled);
     cell.setAttribute('aria-pressed', filled);
-    cell.setAttribute('aria-label', labels().target + ' ' + (index + 1));
-  });
+    cell.setAttribute('aria-label', labels().target + ' ' + id);
+  }
 }
 choices.addEventListener('change', drawEditor);
 function ask(opener, options) {
   byId('reset-warning').hidden = !pending();
   choices.hidden = !options;
-  draft = preferences.target.length ? [...preferences.target] : [13,14,15,20];
-  const radio = radios[preferences.target.length ? 1 : 0];
+  drafts = { english: examples.english.target, french: examples.french.target };
+  if (preferences.target.length) drafts[preferences.variant] = preferences.target;
+  const radio = [...variants].find(input => input.value === preferences.variant);
   radio.checked = true;
+  goalRadios[preferences.target.length ? 1 : 0].checked = true;
   drawEditor();
   openReset({ opener, initialFocus: options ? radio : undefined });
+  reset.querySelector('.gc-new-game-dialog__body').scrollTop = 0;
 }
-function restart(target) {
+function restart(variant, target) {
   if (pending()) record('lost');
-  preferences.target = target;
-  game = newMatch(target);
+  preferences = { ...preferences, variant, target };
+  game = newMatch(preferences);
   drawer.reset();
   commit();
 }
 const updateNewGame = GamesChestNewGame.mount(byId('new-game-controls'), {
   startId: 'new-game', optionsId: 'options', dialog: reset,
-  onStart: opener => pending() ? ask(opener, false) : restart(preferences.target),
+  onStart: opener => pending() ? ask(opener, false) : restart(preferences.variant, preferences.target),
   onOptions: opener => ask(opener, true),
 });
 reset.addEventListener('close', () => {
-  if (reset.returnValue === 'restart') restart(radios[1].checked ? draft : []);
+  if (reset.returnValue !== 'restart') return;
+  const variant = chosenVariant();
+  restart(variant, goalRadios[1].checked ? drafts[variant] : []);
 });
 const refreshToolbar = GamesChestToolbar.mount(toolbar);
 
-const cells = makeFields(byId('holes'), clickField);
+let cells;
 function clickField(id) {
   const pegs = position(game);
-  if (outcome(pegs, game.target)) return;
+  if (boards[game.variant].outcome(pegs, game.target)) return;
   if (act(game, selected, id)) {
     commit();
     return;
   }
-  const movable = jumps(pegs).some(m => m.from === id);
+  const movable = boards[game.variant].jumps(pegs).some(m => m.from === id);
   if (pegs.includes(id)) selected = movable && selected !== id ? id : null;
   draw(!movable && pegs.includes(id) ? 'blocked' : null);
 }
 function commit() {
   selected = null;
-  const result = outcome(position(game), game.target);
+  const result = boards[game.variant].outcome(position(game), game.target);
   record(result);
   save();
   render();
@@ -229,9 +274,10 @@ byId('holes').addEventListener('keydown', event => {
   }
   if (!delta) return;
   event.preventDefault();
-  const field = fields[Number(event.target.dataset.field)-1];
-  const next = fieldAt(field.row + delta[0], field.col + delta[1]);
-  if (next) cells[next-1].focus();
+  const rules = boards[game.variant];
+  const field = rules.fields.find(f => f.id === Number(event.target.dataset.field));
+  const next = rules.fieldAt(field.row + delta[0], field.col + delta[1]);
+  if (next) cells.find(cell => Number(cell.dataset.field) === next).focus();
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !event.defaultPrevented && fullscreen &&
@@ -241,10 +287,11 @@ document.addEventListener('keydown', event => {
 function draw(hint) {
   const text = labels();
   const pegs = position(game);
-  const result = outcome(pegs, game.target);
-  const legal = jumps(pegs);
-  cells.forEach((cell, i) => {
-    const id = i + 1;
+  const result = boards[game.variant].outcome(pegs, game.target);
+  const legal = boards[game.variant].jumps(pegs);
+  if (byId('holes').dataset.variant !== game.variant) cells = makeFields(byId('holes'), game.variant, clickField);
+  cells.forEach(cell => {
+    const id = Number(cell.dataset.field);
     const filled = pegs.includes(id);
     const destination = legal.some(m => m.from === selected && m.to === id);
     const target = game.target.includes(id);
@@ -258,7 +305,7 @@ function draw(hint) {
     cell.setAttribute('aria-disabled', Boolean(result || (!filled && !destination)));
   });
   const end = result === 'won' ? 'win' : game.target.length ? 'missed' : 'lost';
-  const step = pegs.length === 37 ? 'remove' : selected ? 'land' : 'choose';
+  const step = !game.moves.length ? 'remove' : selected ? 'land' : 'choose';
   byId('instructions').textContent = text[result ? end : hint || step];
   byId('remaining').textContent = pegs.length;
   byId('jump-count').textContent = Math.max(0, game.moves.length - 1);
@@ -279,7 +326,9 @@ function render() {
   byId('contrast').setAttribute('aria-label', text.highContrast);
   byId('large').checked = preferences.large;
   board.setAttribute('aria-label', text.title);
-  byId('holes').setAttribute('aria-label', game.target.length ? text.pattern : text.single);
+  byId('holes').setAttribute('aria-label', text[game.variant] + ' · ' + (game.target.length ? text.pattern : text.single));
+  byId('help-board').textContent = text[game.variant];
+  byId('solution').textContent = examples[game.variant].moves.map(move => move.join(' → ')).join(', ');
   toolbar.setAttribute('aria-label', text.title);
   for (const element of document.querySelectorAll('[data-copy]')) element.textContent = text[element.dataset.copy];
   byId('fullscreen').setAttribute('aria-pressed', fullscreen);
@@ -320,7 +369,6 @@ function render() {
   draw();
   refreshToolbar();
 }
-byId('solution').textContent = example.map(move => move.join(' → ')).join(', ');
 byId('language').addEventListener('change', event => changePreferences({ language: event.target.value }));
 byId('contrast').addEventListener('click', () => changePreferences({ contrast: !preferences.contrast }));
 byId('large').addEventListener('change', event => changePreferences({ large: event.target.checked }));
@@ -358,7 +406,7 @@ file.addEventListener('change', async () => {
   if (!source) return;
   try {
     if (source.size > GamesChestBackup.maxBytes) throw Error();
-    imported = GamesChestBackup.parse(await source.text(), schema);
+    imported = parseBackup(await source.text());
     if (![...standardIds, ...imported.progress.unlocked].includes(imported.preferences.theme)) throw Error();
     byId('backup-preview').textContent = labels().backupPreview.replace('{count}', Object.keys(imported.progress.results).length);
     confirmRestore({ opener: importButton, heading: labels().backupImport, closeLabel: labels().close });
@@ -371,7 +419,7 @@ GamesChestWelcome.mount({
   game: storageKey,
   destination: byId('settings').querySelector('.settings-body'),
   getTitle: language => (copy[language] ?? copy.en).welcome,
-  getContent: language => (copy[language] ?? copy.en).rules,
+  getContent: language => variantText(language).rules,
 });
 
 // These classic scripts insert their panels before <main>, so start them after mountGamePage.

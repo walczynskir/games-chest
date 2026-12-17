@@ -133,3 +133,31 @@ body {
 [data-theme=contrast] button.filled > span { background: #fff; color: #000; }
 [data-theme=contrast] button.cell[aria-pressed=true] > span { background: #ff0; color: #000; }
 .gc-game-page { --gc-page-fullscreen-gap: 8px; }
+#choices fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+#choices legend { padding: 0 0 .4em; font-weight: 700; }
+#choices label + label { margin-block-start: .45em; }
+.board-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5em; }
+#choices .board-options label {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  padding: .5em .25em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.board-options input { position: absolute; inset-block-start: .6em; inset-inline-start: .6em; margin: 0; }
+.shape {
+  display: grid;
+  grid-template: repeat(7, 1fr) / repeat(7, 1fr);
+  width: 3.25em;
+  aspect-ratio: 1;
+  gap: 2px;
+}
+.shape span { background: currentColor; border-radius: 50%; }
+#design-note { margin: 0 0 .5em; }
+@media (orientation: landscape) and (max-height: 420px) {
+  #choices .board-options label { flex-direction: row; min-height: 44px; padding-block: 0; }
+  .board-options input { position: static; }
+  .shape { width: 35px; flex: none; gap: 1px; }
+}
