@@ -1,0 +1,389 @@
+import { mountGamePage } from './vendor/games-chest-ui/game-page.js';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
+import { copy, languages } from './strings.js';
+import { fields, fieldAt, jumps, outcome, validTarget } from './engine.js';
+import { resume, position, act, newMatch, validId } from './session.js';
+import { example } from './example.js';
+
+const storageKey = 'peg-solitaire';
+const byId = id => document.getElementById(id);
+const root = document.documentElement;
+const page = byId('game-page');
+const board = byId('board');
+const toolbar = byId('toolbar');
+const gallery = GamesChestThemeGallery;
+const { standardIds, scenicIds } = gallery.catalogue;
+const themeIds = [...standardIds, ...scenicIds];
+const goals = [1, 2, 3, 5, 7, 10];
+const schema = {
+  game: storageKey, languages,
+  options: { undo: value => typeof value === 'boolean', target: validTarget },
+  validProgress: data => data && typeof data.results === 'object' && data.results &&
+    !Array.isArray(data.results) && Object.entries(data.results).every(([id, value]) =>
+      validId(id) && ['won', 'lost'].includes(value)) &&
+    Array.isArray(data.unlocked) && data.unlocked.every(theme => scenicIds.includes(theme)),
+};
+function read(key) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? {}; }
+  catch { return {}; }
+}
+const saved = read(storageKey);
+const previous = saved.preferences ?? {};
+let progress = read(storageKey + '.progress');
+if (!schema.validProgress(progress)) progress = { results: {}, unlocked: [] };
+let preferences = {
+  language: languages.includes(previous.language) ? previous.language : 'pl',
+  theme: [...standardIds, ...progress.unlocked].includes(previous.theme) ? previous.theme : 'classic',
+  large: previous.large === true, contrast: previous.contrast === true,
+  undo: previous.undo === true, target: validTarget(previous.target) ? previous.target : [],
+};
+let game = resume(saved.match, preferences.target);
+let selected = null;
+let fullscreen = false;
+let saveFailed = false;
+const labels = () => copy[preferences.language];
+const wins = () => Object.values(progress.results).filter(v => v === 'won').length;
+const pending = () => game.started && !progress.results[game.id];
+function unlockRewards() {
+  const count = wins();
+  progress.unlocked = scenicIds.filter((id, i) => progress.unlocked.includes(id) || count >= goals[i]);
+}
+function record(result) {
+  if (!result || progress.results[game.id]) return;
+  progress.results[game.id] = result;
+  unlockRewards();
+}
+
+function save() {
+  try {
+    localStorage.setItem(storageKey + '.progress', JSON.stringify(progress));
+    const match = { ...game, history: game.history.save() };
+    localStorage.setItem(storageKey, JSON.stringify({ preferences, match }));
+    saveFailed = false;
+  } catch { saveFailed = true; }
+}
+function changePreferences(changes) {
+  preferences = { ...preferences, ...changes };
+  save();
+  render();
+}
+
+const shelf = byId('history');
+const layout = mountGamePage(page, {
+  header: byId('game-header'), progress: byId('my-progress'), toolbar, board,
+  main: page.querySelector('main'), footer: page.querySelector('footer'),
+});
+const refreshHeader = mountGameHeader(byId('game-header'), {
+  brand: byId('brand'), language: byId('language'), theme: byId('theme'),
+  contrast: byId('contrast'), textSize: byId('text-size'),
+});
+
+const renderProgress = GamesChestProgressOverview.mount({
+  trigger: byId('my-progress'),
+  dialog: byId('progress'),
+  metricsList: byId('progress-metrics'),
+});
+const renderHelp = GamesChestHelpDialog.mount(byId('help-dialog'), {
+  opener: byId('help'),
+  restoreFocus: () => GamesChestToolbar.focus(byId('help')),
+});
+const settings = mountSettingsDialog(byId('settings'), {
+  opener: byId('settings-button'),
+  sharedWindow: true,
+  restoreFocus: () => GamesChestToolbar.focus(byId('settings-button')),
+  backupScope: language => copy[language].backupHint,
+  undoRedo: { read: () => preferences.undo, write: undo => changePreferences({ undo }),
+    description: language => copy[language].undoHelp },
+});
+board.after(shelf);
+const drawer = mountHistoryPanel(shelf, { layout: page });
+const buttons = { undo: byId('undo'), redo: byId('redo') };
+
+function makeFields(container, handler) {
+  return fields.map(({ id, row, col }) => {
+    const cell = document.createElement(handler ? 'button' : 'span');
+    cell.className = 'cell';
+    cell.dataset.field = id;
+    cell.style.gridArea = (row+2) + ' / ' + (col+2);
+    const piece = document.createElement('span');
+    piece.textContent = id;
+    cell.append(piece);
+    if (handler) {
+      cell.type = 'button';
+      cell.addEventListener('click', () => handler(id));
+    }
+    container.append(cell);
+    return cell;
+  });
+}
+function preview(entry) {
+  const scene = document.createElement('span');
+  scene.className = 'gc-theme-preview-scene peg-preview';
+  scene.dataset.gcPalette = entry.id;
+  const disc = document.createElement('span');
+  disc.className = 'disc';
+  disc.dir = 'ltr';
+  scene.append(disc);
+  makeFields(disc).forEach((cell, i) => cell.classList.toggle('filled', ![2,5,11,12,16,19,23,26,30].includes(i+1)));
+  return scene;
+}
+function themes() {
+  const count = wins();
+  return themeIds.map(id => {
+    const i = scenicIds.indexOf(id);
+    return { id, label: gallery.catalogue.name(id, preferences.language),
+      available: i < 0 || progress.unlocked.includes(id),
+      reward: i < 0 ? null : { goal: goals[i], count, description: labels().wins } };
+  });
+}
+const updateTheme = gallery.mountTrigger(byId('theme'), {
+  dialog: byId('themes'),
+  open: () => gallery.open(byId('themes'), {
+    trigger: byId('theme'), current: preferences.theme, entries: themes(), preview,
+    choose: theme => changePreferences({ theme }),
+  }),
+});
+
+const reset = byId('new-game-dialog');
+const openReset = GamesChestNewGameDialog.mount(reset, { sharedWindow: true });
+const choices = byId('choices');
+const radios = reset.querySelectorAll('input[name=goal]');
+let draft;
+const editor = makeFields(byId('editor'), id => {
+  draft = draft.includes(id) ? draft.filter(n => n !== id) : [...draft, id];
+  drawEditor();
+});
+function drawEditor() {
+  const custom = radios[1].checked;
+  byId('design').hidden = !custom;
+  reset.querySelector('[value=restart]').disabled = custom && (!draft.length || !validTarget(draft));
+  editor.forEach((cell, index) => {
+    const filled = draft.includes(index + 1);
+    cell.classList.toggle('filled', filled);
+    cell.setAttribute('aria-pressed', filled);
+    cell.setAttribute('aria-label', labels().target + ' ' + (index + 1));
+  });
+}
+choices.addEventListener('change', drawEditor);
+function ask(opener, options) {
+  byId('reset-warning').hidden = !pending();
+  choices.hidden = !options;
+  draft = preferences.target.length ? [...preferences.target] : [13,14,15,20];
+  const radio = radios[preferences.target.length ? 1 : 0];
+  radio.checked = true;
+  drawEditor();
+  openReset({ opener, initialFocus: options ? radio : undefined });
+}
+function restart(target) {
+  if (pending()) record('lost');
+  preferences.target = target;
+  game = newMatch(target);
+  drawer.reset();
+  commit();
+}
+const updateNewGame = GamesChestNewGame.mount(byId('new-game-controls'), {
+  startId: 'new-game', optionsId: 'options', dialog: reset,
+  onStart: opener => pending() ? ask(opener, false) : restart(preferences.target),
+  onOptions: opener => ask(opener, true),
+});
+reset.addEventListener('close', () => {
+  if (reset.returnValue === 'restart') restart(radios[1].checked ? draft : []);
+});
+const refreshToolbar = GamesChestToolbar.mount(toolbar);
+
+const cells = makeFields(byId('holes'), clickField);
+function clickField(id) {
+  const pegs = position(game);
+  if (outcome(pegs, game.target)) return;
+  if (act(game, selected, id)) {
+    commit();
+    return;
+  }
+  const movable = jumps(pegs).some(m => m.from === id);
+  if (pegs.includes(id)) selected = movable && selected !== id ? id : null;
+  draw(!movable && pegs.includes(id) ? 'blocked' : null);
+}
+function commit() {
+  selected = null;
+  const result = outcome(position(game), game.target);
+  record(result);
+  save();
+  render();
+  GameVictory(result === 'won', labels().win, byId('holes'));
+}
+for (const [action, button] of Object.entries(buttons)) {
+  button.addEventListener('click', () => {
+    const moves = game.history[action](game.moves);
+    if (moves) { game.moves = moves; commit(); }
+  });
+}
+byId('holes').addEventListener('keydown', event => {
+  const delta = { ArrowLeft: [0,-1], ArrowRight: [0,1], ArrowUp: [-1,0], ArrowDown: [1,0] }[event.key];
+  if (event.key === 'Escape' && selected) {
+    selected = null;
+    draw();
+    event.preventDefault();
+  }
+  if (!delta) return;
+  event.preventDefault();
+  const field = fields[Number(event.target.dataset.field)-1];
+  const next = fieldAt(field.row + delta[0], field.col + delta[1]);
+  if (next) cells[next-1].focus();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !event.defaultPrevented && fullscreen &&
+      !document.querySelector('dialog[open]') && !drawer.active) byId('fullscreen').click();
+});
+
+function draw(hint) {
+  const text = labels();
+  const pegs = position(game);
+  const result = outcome(pegs, game.target);
+  const legal = jumps(pegs);
+  cells.forEach((cell, i) => {
+    const id = i + 1;
+    const filled = pegs.includes(id);
+    const destination = legal.some(m => m.from === selected && m.to === id);
+    const target = game.target.includes(id);
+    cell.classList.toggle('filled', filled);
+    cell.classList.toggle('target', target);
+    cell.classList.toggle('destination', destination);
+    cell.classList.toggle('movable', !result && legal.some(m => m.from === id));
+    cell.setAttribute('aria-pressed', selected === id);
+    cell.setAttribute('aria-label', [(filled ? text.peg : text.hole) + ' ' + id,
+      target && text.target, destination && text.land].filter(Boolean).join(', '));
+    cell.setAttribute('aria-disabled', Boolean(result || (!filled && !destination)));
+  });
+  const end = result === 'won' ? 'win' : game.target.length ? 'missed' : 'lost';
+  const step = pegs.length === 37 ? 'remove' : selected ? 'land' : 'choose';
+  byId('instructions').textContent = text[result ? end : hint || step];
+  byId('remaining').textContent = pegs.length;
+  byId('jump-count').textContent = Math.max(0, game.moves.length - 1);
+}
+function render() {
+  const text = labels();
+  root.lang = preferences.language;
+  root.dir = preferences.language === 'ar' ? 'rtl' : 'ltr';
+  document.title = text.title + ' · Games Chest';
+  root.dataset.theme = root.dataset.gcPalette = preferences.contrast ? 'contrast' : preferences.theme;
+  if (scenicIds.includes(root.dataset.theme)) root.dataset.scenicReward = root.dataset.theme;
+  else delete root.dataset.scenicReward;
+  root.toggleAttribute('data-large-text', preferences.large);
+  root.classList.toggle('larger', preferences.large);
+  byId('language').value = preferences.language;
+  byId('language').setAttribute('aria-label', text.language);
+  byId('contrast').setAttribute('aria-pressed', preferences.contrast);
+  byId('contrast').setAttribute('aria-label', text.highContrast);
+  byId('large').checked = preferences.large;
+  board.setAttribute('aria-label', text.title);
+  byId('holes').setAttribute('aria-label', game.target.length ? text.pattern : text.single);
+  toolbar.setAttribute('aria-label', text.title);
+  for (const element of document.querySelectorAll('[data-copy]')) element.textContent = text[element.dataset.copy];
+  byId('fullscreen').setAttribute('aria-pressed', fullscreen);
+  byId("fullscreen").setAttribute("aria-label", fullscreen ? text.exitFullscreen : text.fullscreen);
+  byId("help").setAttribute("aria-label", text.help);
+  byId('fullscreen').querySelector('[data-gc-toolbar-label]').textContent = fullscreen ? text.exitFullscreen : text.fullscreen;
+  updateTheme(gallery.catalogue.name(preferences.theme, preferences.language), text.theme);
+  byId('theme').querySelector('.gc-theme-swatch').dataset.gcPalette = gallery.catalogue.palette(preferences.theme);
+  updateNewGame({ label: text.newGame, startLabel: text.repeat, optionsLabel: text.options, confirmStart: pending() });
+  renderHelp({ heading: text.help, closeLabel: text.close });
+  const next = themes().find(entry => !entry.available);
+  renderProgress({
+    language: preferences.language, primary: { kind: 'wins', count: wins() },
+    metrics: () => [[text.wins, wins()], [text.losses, Object.keys(progress.results).length - wins()]],
+    rewards: { total: goals.length, unlocked: progress.unlocked.length,
+      next: next && { name: next.label, ...next.reward, detail: text.wins } },
+  });
+  settings.render(preferences.language);
+  settings.showSaveResult(!saveFailed, { scroll: false });
+  byId('save-note').textContent = saveFailed ? text.saveError : '';
+  for (const [key, button] of Object.entries(buttons)) {
+    button.querySelector('[data-gc-toolbar-label]').textContent = undoRedoText(key, preferences.language);
+    button.setAttribute("aria-label", undoRedoText(key, preferences.language));
+  }
+  renderUndoButtons(buttons, game.history, preferences.undo);
+  shelf.querySelector('[data-gc-history-close]').setAttribute('aria-label', text.close);
+  drawer.update('moves', () => {
+    const log = byId('log');
+    log.replaceChildren(...game.moves.map(([from,to], index) => {
+      const row = document.createElement('li');
+      row.dataset.gcHistoryAnchor = index;
+      row.textContent = from ? from + ' → ' + to : '−' + to;
+      return row;
+    }));
+    if (!game.moves.length) log.textContent = text.remove;
+  });
+  refreshHeader();
+  draw();
+  refreshToolbar();
+}
+byId('solution').textContent = example.map(move => move.join(' → ')).join(', ');
+byId('language').addEventListener('change', event => changePreferences({ language: event.target.value }));
+byId('contrast').addEventListener('click', () => changePreferences({ contrast: !preferences.contrast }));
+byId('large').addEventListener('change', event => changePreferences({ large: event.target.checked }));
+byId('fullscreen').addEventListener('click', () => {
+  fullscreen = !fullscreen;
+  layout.setFullscreen(fullscreen);
+  render();
+});
+
+const { exportButton, importButton, file, status } = settings.backup;
+exportButton.addEventListener('click', () => {
+  try {
+    const backup = GamesChestBackup.stringify(preferences, progress, schema);
+    const url = URL.createObjectURL(new Blob([backup], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'peg-solitaire.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch { status.textContent = labels().saveError; }
+});
+let imported;
+const confirmRestore = GamesChestDialogWindow.mountConfirmation(byId('restore'), {
+  beforeConfirm() {
+    progress.results = { ...imported.progress.results, ...progress.results };
+    progress.unlocked = [...new Set([...progress.unlocked, ...imported.progress.unlocked])];
+    unlockRewards();
+    changePreferences(imported.preferences);
+    status.textContent = saveFailed ? labels().saveError : labels().backupDone;
+  },
+});
+importButton.addEventListener('click', () => file.click());
+file.addEventListener('change', async () => {
+  const source = file.files[0];
+  if (!source) return;
+  try {
+    if (source.size > GamesChestBackup.maxBytes) throw Error();
+    imported = GamesChestBackup.parse(await source.text(), schema);
+    if (![...standardIds, ...imported.progress.unlocked].includes(imported.preferences.theme)) throw Error();
+    byId('backup-preview').textContent = labels().backupPreview.replace('{count}', Object.keys(imported.progress.results).length);
+    confirmRestore({ opener: importButton, heading: labels().backupImport, closeLabel: labels().close });
+  } catch (error) {
+    status.textContent = labels()[({ game: 'backupGame', version: 'backupVersion' })[error.code] ?? 'backupError'];
+  } finally { file.value = ''; }
+});
+render();
+GamesChestWelcome.mount({
+  game: storageKey,
+  destination: byId('settings').querySelector('.settings-body'),
+  getTitle: language => (copy[language] ?? copy.en).welcome,
+  getContent: language => (copy[language] ?? copy.en).rules,
+});
+
+// These classic scripts insert their panels before <main>, so start them after mountGamePage.
+const { pwaInstall, pwaUpdate } = byId('game-entry').dataset;
+for (const url of [pwaInstall, pwaUpdate]) {
+  const script = document.createElement('script');
+  script.src = url;
+  if (url === pwaUpdate) script.dataset.versionUrl = 'version.json';
+  document.head.append(script);
+}
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {
+    console.warn('Games Chest: could not register the service worker.');
+  });
+}

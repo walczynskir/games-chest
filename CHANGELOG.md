@@ -1,3 +1,7 @@
+## 1.9.0
+
+- Dodano Samotnika 0.1.0, planszę z 37 polami i wyborem układu końcowego.
+
 ## 1.8.0
 
 - Dodano Farkle z ikoną używaną w nagłówku i instalowanej grze.

@@ -115,5 +115,20 @@
     "pl": "Farkle",
     "en": "Farkle",
     "icon": "farkle-icon-192.png"
+  },
+  {
+    "id": "peg-solitaire",
+    "url": "https://games-chest.com/peg-solitaire/",
+    "pl": "Samotnik",
+    "en": "Peg Solitaire",
+    "es": "Solitario de clavijas",
+    "de": "Solitär",
+    "zh-Hans": "孔明棋",
+    "hi": "पेग सॉलिटेयर",
+    "fr": "Solitaire",
+    "ar": "سوليتير الأوتاد",
+    "it": "Solitario a pioli",
+    "uk": "Солітер",
+    "icon": "peg-solitaire-icon.png"
   }
 ]

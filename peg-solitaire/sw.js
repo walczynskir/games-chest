@@ -1,0 +1,127 @@
+const release = "0.1.0";
+const revision = "e93614b392e278af8f70fa18891720ef7b1ca570073ca334d6b47c4d112b0f1b";
+const files = [
+  "UI-NOTICES.md",
+  "credits.html",
+  "engine.js",
+  "example.js",
+  "game.css",
+  "game.js",
+  "icon-192.png",
+  "icon-512.png",
+  "index.html",
+  "logo.svg",
+  "manifest.webmanifest",
+  "session.js",
+  "strings.js",
+  "vendor/games-chest-ui/andromeda-portrait.webp",
+  "vendor/games-chest-ui/beach.webp",
+  "vendor/games-chest-ui/classic-control-borders.css",
+  "vendor/games-chest-ui/contrast-control.css",
+  "vendor/games-chest-ui/copper-portrait.webp",
+  "vendor/games-chest-ui/copper-table.webp",
+  "vendor/games-chest-ui/credits-notices.js",
+  "vendor/games-chest-ui/credits-page.css",
+  "vendor/games-chest-ui/credits-page.js",
+  "vendor/games-chest-ui/dialog-buttons.css",
+  "vendor/games-chest-ui/dialog-window.css",
+  "vendor/games-chest-ui/dialog-window.js",
+  "vendor/games-chest-ui/game-header.css",
+  "vendor/games-chest-ui/game-header.js",
+  "vendor/games-chest-ui/game-install.js",
+  "vendor/games-chest-ui/game-page.css",
+  "vendor/games-chest-ui/game-page.js",
+  "vendor/games-chest-ui/game-panel.css",
+  "vendor/games-chest-ui/game-prompt.css",
+  "vendor/games-chest-ui/game-toolbar.css",
+  "vendor/games-chest-ui/game-toolbar.js",
+  "vendor/games-chest-ui/game-update.css",
+  "vendor/games-chest-ui/game-update.js",
+  "vendor/games-chest-ui/games-chest-menu.css",
+  "vendor/games-chest-ui/games-chest-menu.js",
+  "vendor/games-chest-ui/games-chest/domino-icon.png",
+  "vendor/games-chest-ui/games-chest/domino-logo.svg",
+  "vendor/games-chest-ui/games-chest/eightaces-icon.png",
+  "vendor/games-chest-ui/games-chest/games.json",
+  "vendor/games-chest-ui/games-chest/garibaldka-icon.png",
+  "vendor/games-chest-ui/games-chest/gomoku-icon.png",
+  "vendor/games-chest-ui/games-chest/kierki-icon.png",
+  "vendor/games-chest-ui/games-chest/pan-icon.png",
+  "vendor/games-chest-ui/games-chest/sudoku-logo.svg",
+  "vendor/games-chest-ui/games-chest/tysiac-icon.svg",
+  "vendor/games-chest-ui/garden.webp",
+  "vendor/games-chest-ui/help-dialog.css",
+  "vendor/games-chest-ui/help-dialog.js",
+  "vendor/games-chest-ui/history-panel.css",
+  "vendor/games-chest-ui/history-panel.js",
+  "vendor/games-chest-ui/language-flags.png",
+  "vendor/games-chest-ui/language-menu.js",
+  "vendor/games-chest-ui/manifest.json",
+  "vendor/games-chest-ui/new-game-button.css",
+  "vendor/games-chest-ui/new-game-button.js",
+  "vendor/games-chest-ui/new-game-dialog.css",
+  "vendor/games-chest-ui/new-game-dialog.js",
+  "vendor/games-chest-ui/orange-grove.webp",
+  "vendor/games-chest-ui/progress-bar.css",
+  "vendor/games-chest-ui/progress-bar.js",
+  "vendor/games-chest-ui/progress-overview.css",
+  "vendor/games-chest-ui/progress-overview.js",
+  "vendor/games-chest-ui/progress-summary.css",
+  "vendor/games-chest-ui/settings-gear.svg",
+  "vendor/games-chest-ui/shared-footer.css",
+  "vendor/games-chest-ui/shared-footer.js",
+  "vendor/games-chest-ui/shared-game.css",
+  "vendor/games-chest-ui/shared-palettes.css",
+  "vendor/games-chest-ui/shared-preferences.js",
+  "vendor/games-chest-ui/shared-progress-backup.js",
+  "vendor/games-chest-ui/shared-settings.css",
+  "vendor/games-chest-ui/shared-settings.js",
+  "vendor/games-chest-ui/shared-theme-components.css",
+  "vendor/games-chest-ui/shared-theme-gallery.css",
+  "vendor/games-chest-ui/shared-theme-gallery.js",
+  "vendor/games-chest-ui/shared-undo-redo.css",
+  "vendor/games-chest-ui/shared-undo-redo.js",
+  "vendor/games-chest-ui/shared-victory.css",
+  "vendor/games-chest-ui/shared-victory.js",
+  "vendor/games-chest-ui/shared-welcome.css",
+  "vendor/games-chest-ui/shared-welcome.js",
+  "vendor/games-chest-ui/starry-sky.webp",
+  "vendor/games-chest-ui/statistics-reset.js",
+  "vendor/games-chest-ui/tropics.webp",
+  "version.json"
+];
+const scope = self.registration.scope;
+const prefix = 'peg-solitaire:' + scope + ':';
+const cacheName = prefix + revision;
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(cacheName).then(cache =>
+    cache.addAll(files.map(file => new Request(new URL(file, scope), { cache: 'reload' })))));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const name of await caches.keys()) {
+      if (name.startsWith(prefix) && name !== cacheName) await caches.delete(name);
+    }
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', event => {
+  if (event.data === 'game-update-activate') event.waitUntil(self.skipWaiting());
+  if (event.data === 'game-update-version') event.ports[0]?.postMessage(release);
+});
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
+  const url = new URL(request.url);
+  if (url.pathname === new URL('version.json', scope).pathname && url.searchParams.has('check-update')) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(cacheName);
+    const key = request.mode === 'navigate' && url.pathname === new URL(scope).pathname
+      ? new URL('index.html', scope).href : request;
+    return await cache.match(key, { ignoreSearch: true }) ?? fetch(request);
+  })());
+});
