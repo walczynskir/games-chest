@@ -6,6 +6,7 @@ import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
 import { copy, languages } from './strings.js';
 import { boards, initialVariant, validVariant } from './engine.js';
 import { resume, position, act, newMatch, validId } from './session.js';
+import { mergeProgress, record, updateRewards, validFinishes } from './progress.js';
 
 const storageKey = 'peg-solitaire';
 const byId = id => document.getElementById(id);
@@ -16,23 +17,32 @@ const toolbar = byId('toolbar');
 const gallery = GamesChestThemeGallery;
 const { standardIds, scenicIds } = gallery.catalogue;
 const themeIds = [...standardIds, ...scenicIds];
-const goals = [1, 2, 3, 5, 7, 10];
 const schema = {
   game: storageKey, languages,
   options: { undo: value => typeof value === 'boolean', target: boards.french.validTarget, variant: validVariant },
   validProgress: data => data && typeof data.results === 'object' && data.results &&
     !Array.isArray(data.results) && Object.entries(data.results).every(([id, value]) =>
       validId(id) && ['won', 'lost'].includes(value)) &&
-    Array.isArray(data.unlocked) && data.unlocked.every(theme => scenicIds.includes(theme)),
+    validFinishes(data) && Array.isArray(data.unlocked) && data.unlocked.every(theme => scenicIds.includes(theme)),
 };
 function parseBackup(source) {
   // 0.1.0 stored only a French target. Validate the original envelope before migrating.
   const legacy = JSON.parse(source)?.configuration?.options?.variant === undefined;
   const { undo, target } = schema.options;
   const data = GamesChestBackup.parse(source, legacy ? { ...schema, options: { undo, target } } : schema);
-  if (legacy) data.preferences.variant = 'french';
+  if (legacy) {
+    data.preferences.variant = 'french';
+    recoverFrenchWins(data.progress);
+  }
   if (!boards[data.preferences.variant].validTarget(data.preferences.target)) throw Error('Invalid target');
   return data;
+}
+// Backups and preferences from 0.1.0 predate the English board.
+function recoverFrenchWins(data) {
+  data.finishes ??= {};
+  for (const [id, result] of Object.entries(data.results)) {
+    if (result === 'won') data.finishes[id] ??= 'french';
+  }
 }
 function read(key) {
   try { return JSON.parse(localStorage.getItem(key)) ?? {}; }
@@ -51,6 +61,15 @@ let preferences = {
   target: boards[initial].validTarget(previous.target) ? previous.target : [],
 };
 let game = resume(saved.match, preferences);
+const legacyResults = !progress.finishes && Object.keys(progress.results).length > 0;
+progress.finishes ??= {};
+if (legacyResults) {
+  if (saved.preferences && previous.variant === undefined) recoverFrenchWins(progress);
+  const outcome = boards[game.variant].outcome(position(game), game.target);
+  if (outcome && outcome === progress.results[game.id]) progress.finishes[game.id] = game.variant;
+}
+const previousUnlocks = progress.unlocked.length;
+let stats = updateRewards(progress);
 let selected = null;
 let fullscreen = false;
 let saveFailed = false;
@@ -61,17 +80,12 @@ function variantText(language) {
   return { ...text, rules: format('rules'), remove: format('remove') };
 }
 const labels = () => variantText(preferences.language);
-const completed = () => Object.keys(progress.results).length;
-const wins = () => Object.values(progress.results).filter(v => v === 'won').length;
 const pending = () => game.started && !progress.results[game.id];
-function unlockRewards() {
-  const count = completed();
-  progress.unlocked = scenicIds.filter((id, i) => progress.unlocked.includes(id) || count >= goals[i]);
-}
-function record(result) {
-  if (!result || progress.results[game.id]) return;
-  progress.results[game.id] = result;
-  unlockRewards();
+
+function recordResult(result) {
+  if (!result || !pending()) return;
+  record(progress, game, result);
+  stats = updateRewards(progress);
 }
 
 function save() {
@@ -151,12 +165,12 @@ function preview(entry) {
   return scene;
 }
 function themes() {
-  const count = completed();
+  const text = labels();
   return themeIds.map(id => {
-    const i = scenicIds.indexOf(id);
+    const reward = stats.rewards[id];
     return { id, label: gallery.catalogue.name(id, preferences.language),
-      available: i < 0 || progress.unlocked.includes(id),
-      reward: i < 0 ? null : { goal: goals[i], count, description: labels().attempts } };
+      available: !reward || progress.unlocked.includes(id),
+      reward: reward && { goal: reward.goal, count: reward.count, description: text[reward.label] } };
   });
 }
 const updateTheme = gallery.mountTrigger(byId('theme'), {
@@ -221,7 +235,7 @@ function ask(opener, options) {
   reset.querySelector('.gc-new-game-dialog__body').scrollTop = 0;
 }
 function restart(variant, target) {
-  if (pending()) record('lost');
+  if (pending()) recordResult('interrupted');
   preferences = { ...preferences, variant, target };
   game = newMatch(preferences);
   drawer.reset();
@@ -254,7 +268,7 @@ function clickField(id) {
 function commit() {
   selected = null;
   const result = boards[game.variant].outcome(position(game), game.target);
-  record(result);
+  recordResult(result);
   save();
   render();
   GameVictory(result === 'won', labels().win, byId('holes'));
@@ -340,14 +354,10 @@ function render() {
   renderHelp({ heading: text.help, closeLabel: text.close });
   const next = themes().find(entry => !entry.available);
   renderProgress({
-    language: preferences.language, primary: { kind: 'completed', count: completed() },
-    metrics: () => {
-      const total = completed();
-      const won = wins();
-      return [[text.attempts, total], [text.wins, won], [text.losses, total - won]];
-    },
-    rewards: { total: goals.length, unlocked: progress.unlocked.length,
-      next: next && { name: next.label, ...next.reward, detail: text.attempts } },
+    language: preferences.language, primary: { kind: 'completed', count: stats.completed },
+    metrics: () => [[text.attempts, stats.completed], [text.wins, stats.wins], [text.losses, stats.losses]],
+    rewards: { total: scenicIds.length, unlocked: progress.unlocked.length,
+      next: next && { name: next.label, ...next.reward, detail: next.reward.description } },
   });
   settings.render(preferences.language);
   settings.showSaveResult(!saveFailed, { scroll: false });
@@ -396,9 +406,8 @@ exportButton.addEventListener('click', () => {
 let imported;
 const confirmRestore = GamesChestDialogWindow.mountConfirmation(byId('restore'), {
   beforeConfirm() {
-    progress.results = { ...imported.progress.results, ...progress.results };
-    progress.unlocked = [...new Set([...progress.unlocked, ...imported.progress.unlocked])];
-    unlockRewards();
+    mergeProgress(progress, imported.progress);
+    stats = updateRewards(progress);
     changePreferences(imported.preferences);
     status.textContent = saveFailed ? labels().saveError : labels().backupDone;
   },
@@ -417,10 +426,7 @@ file.addEventListener('change', async () => {
     status.textContent = labels()[({ game: 'backupGame', version: 'backupVersion' })[error.code] ?? 'backupError'];
   } finally { file.value = ''; }
 });
-// Include losses recorded before rewards were based on completed games.
-const previousUnlocks = progress.unlocked.length;
-unlockRewards();
-if (progress.unlocked.length > previousUnlocks) save();
+if (legacyResults || progress.unlocked.length > previousUnlocks) save();
 render();
 GamesChestWelcome.mount({
   game: storageKey,
