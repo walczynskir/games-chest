@@ -6,7 +6,7 @@ import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
 import { copy, languages } from './strings.js';
 import { boards, initialVariant, validVariant } from './engine.js';
 import { resume, position, act, newMatch, validId } from './session.js';
-import { mergeProgress, record, updateRewards, validFinishes } from './progress.js';
+import { creditSinglePegWin, mergeProgress, record, updateRewards, validFinishes } from './progress.js';
 
 const storageKey = 'peg-solitaire';
 const byId = id => document.getElementById(id);
@@ -65,7 +65,9 @@ const legacyResults = !progress.finishes && Object.keys(progress.results).length
 progress.finishes ??= {};
 if (legacyResults) {
   if (saved.preferences && previous.variant === undefined) recoverFrenchWins(progress);
-  const outcome = boards[game.variant].outcome(position(game), game.target);
+  const pegs = position(game);
+  const outcome = boards[game.variant].outcome(pegs, game.target);
+  if (outcome === 'won') creditSinglePegWin(progress, game, pegs.length);
   if (outcome && outcome === progress.results[game.id]) progress.finishes[game.id] = game.variant;
 }
 const previousUnlocks = progress.unlocked.length;
@@ -82,9 +84,9 @@ function variantText(language) {
 const labels = () => variantText(preferences.language);
 const pending = () => game.started && !progress.results[game.id];
 
-function recordResult(result) {
+function recordResult(result, remaining) {
   if (!result || !pending()) return;
-  record(progress, game, result);
+  record(progress, game, result, remaining);
   stats = updateRewards(progress);
 }
 
@@ -267,8 +269,9 @@ function clickField(id) {
 }
 function commit() {
   selected = null;
-  const result = boards[game.variant].outcome(position(game), game.target);
-  recordResult(result);
+  const pegs = position(game);
+  const result = boards[game.variant].outcome(pegs, game.target);
+  recordResult(result, pegs.length);
   save();
   render();
   GameVictory(result === 'won', labels().win, byId('holes'));
