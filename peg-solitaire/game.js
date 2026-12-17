@@ -6,7 +6,6 @@ import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
 import { copy, languages } from './strings.js';
 import { boards, initialVariant, validVariant } from './engine.js';
 import { resume, position, act, newMatch, validId } from './session.js';
-import { examples } from './example.js';
 
 const storageKey = 'peg-solitaire';
 const byId = id => document.getElementById(id);
@@ -57,15 +56,16 @@ let fullscreen = false;
 let saveFailed = false;
 function variantText(language) {
   const text = copy[language] ?? copy.en;
-  const { opening } = examples[game.variant];
+  const opening = game.variant === 'english' ? 19 : 1;
   const format = key => text[key].replace('{opening}', opening);
-  return { ...text, rules: format('rules'), remove: format('remove'), helpExample: format('helpExample') };
+  return { ...text, rules: format('rules'), remove: format('remove') };
 }
 const labels = () => variantText(preferences.language);
+const completed = () => Object.keys(progress.results).length;
 const wins = () => Object.values(progress.results).filter(v => v === 'won').length;
 const pending = () => game.started && !progress.results[game.id];
 function unlockRewards() {
-  const count = wins();
+  const count = completed();
   progress.unlocked = scenicIds.filter((id, i) => progress.unlocked.includes(id) || count >= goals[i]);
 }
 function record(result) {
@@ -151,12 +151,12 @@ function preview(entry) {
   return scene;
 }
 function themes() {
-  const count = wins();
+  const count = completed();
   return themeIds.map(id => {
     const i = scenicIds.indexOf(id);
     return { id, label: gallery.catalogue.name(id, preferences.language),
       available: i < 0 || progress.unlocked.includes(id),
-      reward: i < 0 ? null : { goal: goals[i], count, description: labels().wins } };
+      reward: i < 0 ? null : { goal: goals[i], count, description: labels().attempts } };
   });
 }
 const updateTheme = gallery.mountTrigger(byId('theme'), {
@@ -211,7 +211,7 @@ choices.addEventListener('change', drawEditor);
 function ask(opener, options) {
   byId('reset-warning').hidden = !pending();
   choices.hidden = !options;
-  drafts = { english: examples.english.target, french: examples.french.target };
+  drafts = { english: [28,32,33,37], french: [13,14,15,20] };
   if (preferences.target.length) drafts[preferences.variant] = preferences.target;
   const radio = [...variants].find(input => input.value === preferences.variant);
   radio.checked = true;
@@ -328,7 +328,6 @@ function render() {
   board.setAttribute('aria-label', text.title);
   byId('holes').setAttribute('aria-label', text[game.variant] + ' · ' + (game.target.length ? text.pattern : text.single));
   byId('help-board').textContent = text[game.variant];
-  byId('solution').textContent = examples[game.variant].moves.map(move => move.join(' → ')).join(', ');
   toolbar.setAttribute('aria-label', text.title);
   for (const element of document.querySelectorAll('[data-copy]')) element.textContent = text[element.dataset.copy];
   byId('fullscreen').setAttribute('aria-pressed', fullscreen);
@@ -341,10 +340,14 @@ function render() {
   renderHelp({ heading: text.help, closeLabel: text.close });
   const next = themes().find(entry => !entry.available);
   renderProgress({
-    language: preferences.language, primary: { kind: 'wins', count: wins() },
-    metrics: () => [[text.wins, wins()], [text.losses, Object.keys(progress.results).length - wins()]],
+    language: preferences.language, primary: { kind: 'completed', count: completed() },
+    metrics: () => {
+      const total = completed();
+      const won = wins();
+      return [[text.attempts, total], [text.wins, won], [text.losses, total - won]];
+    },
     rewards: { total: goals.length, unlocked: progress.unlocked.length,
-      next: next && { name: next.label, ...next.reward, detail: text.wins } },
+      next: next && { name: next.label, ...next.reward, detail: text.attempts } },
   });
   settings.render(preferences.language);
   settings.showSaveResult(!saveFailed, { scroll: false });
@@ -414,6 +417,10 @@ file.addEventListener('change', async () => {
     status.textContent = labels()[({ game: 'backupGame', version: 'backupVersion' })[error.code] ?? 'backupError'];
   } finally { file.value = ''; }
 });
+// Include losses recorded before rewards were based on completed games.
+const previousUnlocks = progress.unlocked.length;
+unlockRewards();
+if (progress.unlocked.length > previousUnlocks) save();
 render();
 GamesChestWelcome.mount({
   game: storageKey,

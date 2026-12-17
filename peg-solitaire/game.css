@@ -110,8 +110,7 @@ body {
 #editor { width: min(100%,340px); margin: .4em auto; }
 #editor .cell[aria-pressed=true] > span { outline: none; }
 #log { display: flex; gap: .5em 1.4em; flex-wrap: wrap; padding: 0; justify-content: center; list-style: none; }
-#log li, #solution { font-variant-numeric: tabular-nums; }
-#solution { line-height: 2; word-spacing: .1em; }
+#log li { font-variant-numeric: tabular-nums; }
 .peg-preview { display: grid; place-items: center; width: 100%; height: 100%; container-type: size; }
 .peg-preview .disc { width: 94cqh; }
 .peg-preview .cell > span { font-size: 0; }

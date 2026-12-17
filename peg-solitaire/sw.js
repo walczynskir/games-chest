@@ -1,10 +1,9 @@
-const release = "0.2.0";
-const revision = "0a78e42542ed209fe485f9fb2eab73de42a0a35b6f5e61b716286cdf3da52433";
+const release = "0.2.1";
+const revision = "4d0ea12213ebedf8d15c1b4d0b6bc0967d92a965e5e46e715251e3da241084cf";
 const files = [
   "UI-NOTICES.md",
   "credits.html",
   "engine.js",
-  "example.js",
   "game.css",
   "game.js",
   "icon-192.png",
