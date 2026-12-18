@@ -1,7 +1,8 @@
-const release = "0.3.1";
-const revision = "ffd44f333fd0e1d3abd780775014d18cc9964a7d8afeca7e508edb52dc8a1b74";
+const release = "0.4.0";
+const revision = "a647993d351049b6d011cf031ffbd48525bfc9fbd2d5b03aa6a07bb4dd5a6aa3";
 const files = [
   "UI-NOTICES.md",
+  "check-target.js",
   "credits.html",
   "engine.js",
   "game.css",
@@ -12,6 +13,7 @@ const files = [
   "logo.svg",
   "manifest.webmanifest",
   "progress.js",
+  "reachability.js",
   "session.js",
   "strings.js",
   "vendor/games-chest-ui/andromeda-portrait.webp",

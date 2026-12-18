@@ -154,6 +154,10 @@ body {
   gap: 2px;
 }
 .shape span { background: currentColor; border-radius: 50%; }
+#new-game-dialog [value=restart]:disabled { opacity: .5; cursor: not-allowed; }
+#target-status { margin: 0; font-weight: 600; line-height: 1.3; }
+#target-status[data-result="reachable"]::before { content: "✓ "; }
+#target-status[data-result="impossible"]::before { content: "✕ "; }
 #design-note { margin: 0 0 .5em; }
 @media (orientation: landscape) and (max-height: 420px) {
   #choices .board-options label { flex-direction: row; min-height: 44px; padding-block: 0; }

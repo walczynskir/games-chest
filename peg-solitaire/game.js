@@ -79,7 +79,7 @@ function variantText(language) {
   const text = copy[language] ?? copy.en;
   const opening = game.variant === 'english' ? 19 : 1;
   const format = key => text[key].replace('{opening}', opening);
-  return { ...text, rules: format('rules'), remove: format('remove') };
+  return { ...text, rules: format('rules'), remove: game.target.length ? text.removeAny : format('remove') };
 }
 const labels = () => variantText(preferences.language);
 const pending = () => game.started && !progress.results[game.id];
@@ -190,7 +190,53 @@ const goalRadios = reset.querySelectorAll('input[name=goal]');
 const variants = reset.querySelectorAll('input[name=variant]');
 const chosenVariant = () => reset.querySelector('input[name=variant]:checked').value;
 const editor = byId('editor');
+const targetStatus = byId('target-status');
+const startButton = reset.querySelector('[value=restart]');
 let drafts;
+let worker, checkTimer, slowTimer;
+function stopCheck() {
+  clearTimeout(checkTimer);
+  clearTimeout(slowTimer);
+  worker?.terminate();
+  worker = null;
+}
+function checkTarget(variant, draft, custom) {
+  stopCheck();
+  targetStatus.hidden = !custom;
+  startButton.disabled = false;
+  if (!custom) return;
+  const rules = boards[variant];
+  const text = labels();
+  function show(result, disabled) {
+    targetStatus.dataset.result = result;
+    targetStatus.textContent = text[result].replace('{max}', rules.full.length - 2);
+    startButton.disabled = disabled;
+  }
+  if (!draft.length || !rules.validTarget(draft)) return show('targetRange', true);
+  show('checking', true);
+  checkTimer = setTimeout(() => {
+    try {
+      const current = new Worker(new URL('./check-target.js', import.meta.url), { type: 'module' });
+      worker = current;
+      current.onmessage = ({ data }) => {
+        if (worker !== current) return;
+        stopCheck();
+        if (typeof data !== 'boolean') return show('checkFailed', false);
+        show(data ? 'reachable' : 'impossible', !data);
+      };
+      current.onerror = () => {
+        if (worker !== current) return;
+        stopCheck();
+        show('checkFailed', false);
+      };
+      slowTimer = setTimeout(() => show('stillChecking', false), 3000);
+      current.postMessage({ variant, target: draft });
+    } catch {
+      stopCheck();
+      show('checkFailed', false);
+    }
+  }, 160);
+}
 for (const radio of variants) {
   const shape = radio.parentElement.querySelector('.shape');
   for (const { row, col } of boards[radio.value].fields) {
@@ -211,7 +257,7 @@ function drawEditor() {
   const custom = goalRadios[1].checked;
   const rules = boards[variant];
   byId('design').hidden = !custom;
-  reset.querySelector('[value=restart]').disabled = custom && (!draft.length || !rules.validTarget(draft));
+  checkTarget(variant, draft, custom && !choices.hidden);
   if (!custom) return;
   byId('design-note').textContent = labels().design.replace('{max}', rules.full.length - 2);
   if (editor.dataset.variant !== variant) makeFields(editor, variant, toggleTarget);
@@ -249,6 +295,7 @@ const updateNewGame = GamesChestNewGame.mount(byId('new-game-controls'), {
   onOptions: opener => ask(opener, true),
 });
 reset.addEventListener('close', () => {
+  stopCheck();
   if (reset.returnValue !== 'restart') return;
   const variant = chosenVariant();
   restart(variant, goalRadios[1].checked ? drafts[variant] : []);

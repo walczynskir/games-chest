@@ -42,7 +42,7 @@ function createBoard(fields) {
     return Array.isArray(value) && value.length <= full.length - 2 && new Set(value).size === value.length &&
       value.every(id => full.includes(id));
   }
-  return { fields, full, fieldAt, jumps, play, outcome, validTarget };
+  return { fields, full, fieldAt, paths, jumps, play, outcome, validTarget };
 }
 
 export const boards = {
