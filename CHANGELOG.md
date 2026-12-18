@@ -1,3 +1,7 @@
+## 1.9.1
+
+- Kafelek Samotnika i menu „Inne gry” prowadzą do solitaire.games-chest.com.
+
 ## 1.9.0
 
 - Dodano Samotnika 0.1.0, planszę z 37 polami i wyborem układu końcowego.
