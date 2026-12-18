@@ -1,5 +1,5 @@
-const release = "0.5.1";
-const revision = "cc3fd9b1d3f624a7e25af7a64f37809f20df745fcd17ce396967713633a7e0f1";
+const release = "0.6.0";
+const revision = "39525236ccc55c582254449501f7f8b2b6e0da26de3c5f62ceeec64a86fd2f6d";
 const files = [
   "UI-NOTICES.md",
   "check-target.js",
@@ -11,11 +11,22 @@ const files = [
   "icon-512.png",
   "index.html",
   "logo.svg",
+  "manifest-ar.webmanifest",
+  "manifest-de.webmanifest",
+  "manifest-en.webmanifest",
+  "manifest-es.webmanifest",
+  "manifest-fr.webmanifest",
+  "manifest-hi.webmanifest",
+  "manifest-it.webmanifest",
+  "manifest-uk.webmanifest",
+  "manifest-zh-Hans.webmanifest",
   "manifest.webmanifest",
+  "migration.js",
   "progress.js",
   "reachability.js",
   "session.js",
   "strings.js",
+  "transfer.html",
   "vendor/games-chest-ui/andromeda-portrait.webp",
   "vendor/games-chest-ui/beach.webp",
   "vendor/games-chest-ui/classic-control-borders.css",

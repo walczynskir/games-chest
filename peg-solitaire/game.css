@@ -113,41 +113,57 @@ body {
 #choices label { display: flex; gap: .5em; padding: .65em; align-items: center; }
 #editor { width: min(100%,340px); margin: .4em auto; }
 #editor .cell[aria-pressed=true] > span { outline: none; }
-#moves [data-gc-history-scroll] { container-type: inline-size; }
 #empty-log { margin: .25em auto .6em; text-align: center; }
-#log:not([hidden]) {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 44em;
+#log, #log-sort {
+  max-width: 22em;
   margin: 0 auto;
+}
+#log-sort:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .3em;
+  flex-wrap: wrap;
+  padding-bottom: .6em;
+}
+#log-sort span { font-size: .92em; font-weight: 600; }
+#log-order {
+  max-width: 100%;
+  min-height: 44px;
+  font: inherit;
+  font-size: .92em;
+  padding-inline: .5em;
+  border: 1px solid var(--palette-line);
+  border-radius: var(--palette-control-radius);
+  color: var(--palette-ink);
+  background-color: var(--palette-paper);
+}
+#log {
   padding: 0;
   list-style: none;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
 }
-@container (width < 14em) { #log:not([hidden]) { grid-template-columns: minmax(0, 1fr); } }
-@container (width >= 27em) { #log:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@container (width >= 37em) { #log:not([hidden]) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .log-opening, .log-jump, .log-path {
   display: flex;
   align-items: center;
   gap: .45em;
 }
 .log-opening {
-  grid-column: 1 / -1;
-  padding: 0 .45em .65em;
+  padding: 0 0 .65em;
   font-size: .92em;
   font-weight: 600;
 }
 .log-opening span:nth-of-type(2) { margin-inline-start: auto; }
 .log-opening b:last-child { font-size: 1.2em; }
 .log-jump {
+  position: relative;
   justify-content: center;
   border-block-start: 1px solid color-mix(in srgb, var(--palette-line) 70%, transparent);
   padding-block: .48em;
 }
-.log-index { min-width: 2.6ch; text-align: end; font-size: .8em; color: var(--palette-muted); }
-.log-path { gap: .28em; }
+.log-index { position: absolute; inset-inline-start: .4em; min-width: 2.6ch; text-align: end; font-size: .88em; color: var(--palette-muted); }
+.log-path { gap: .75em; }
 .log-hole, .log-peg {
   display: grid;
   place-items: center;

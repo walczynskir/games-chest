@@ -71,7 +71,15 @@
 
     <p class="gc-credits-page__return"><a href="./" data-gc-back-link translate="no">Wróć do gry</a></p>
   </main>
-
+<script type="module">
+  import { copy } from './strings.js';
+  const heading = document.querySelector('[data-gc-credits-heading]');
+  function localizeGameName() {
+    heading.dataset.gcCreditsHeading = copy[document.documentElement.lang].title;
+  }
+  localizeGameName();
+  new MutationObserver(localizeGameName).observe(document.documentElement, { attributeFilter: ['lang'] });
+</script>
   <script type="module" src="vendor/games-chest-ui/credits-notices.js"></script>
 </body>
 </html>

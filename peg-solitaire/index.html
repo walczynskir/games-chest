@@ -7,7 +7,8 @@
   <title>Samotnik</title>
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Samotnik">
+  <link rel="manifest">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/classic-control-borders.css">
@@ -37,7 +38,7 @@
   <link rel="stylesheet" href="game.css">
   <script defer src="vendor/games-chest-ui/shared-victory.js"></script>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2"
-    data-tag="peg-solitaire" data-domains="games-chest.com" data-do-not-track="true" data-exclude-search="true" data-exclude-hash="true"></script>
+    data-tag="peg-solitaire" data-domains="solitaire.games-chest.com,games-chest.com" data-do-not-track="true" data-exclude-search="true" data-exclude-hash="true"></script>
   <link rel="modulepreload" href="vendor/games-chest-ui/game-header.js">
   <script defer src="vendor/games-chest-ui/shared-theme-gallery.js"></script>
   <script defer src="vendor/games-chest-ui/new-game-button.js"></script>
@@ -126,6 +127,13 @@
           <div class="gc-history-panel__header"><button data-gc-history-close>×</button></div>
           <div class="gc-history-panel__scroll" data-gc-history-scroll tabindex="0">
             <p id="empty-log" data-copy="noMoves"></p>
+            <label id="log-sort" hidden>
+              <span data-copy="moveOrder"></span>
+              <select id="log-order" aria-controls="log">
+                <option value="first" data-copy="firstMove"></option>
+                <option value="last" data-copy="lastMove"></option>
+              </select>
+            </label>
             <ol id="log" role="list"></ol>
           </div>
         </section>
@@ -143,7 +151,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.5.1</span>
+    <span id="footer-version" translate="no">v0.6.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

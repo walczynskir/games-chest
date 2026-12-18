@@ -4,6 +4,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js'
 import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
 import { copy, languages } from './strings.js';
+import { migrateSave } from './migration.js';
 import { boards, initialVariant, validVariant } from './engine.js';
 import { resume, position, act, newMatch, validId } from './session.js';
 import { creditSinglePegWin, mergeProgress, record, updateRewards, validFinishes } from './progress.js';
@@ -48,6 +49,7 @@ function read(key) {
   try { return JSON.parse(localStorage.getItem(key)) ?? {}; }
   catch { return {}; }
 }
+await migrateSave();
 const saved = read(storageKey);
 const previous = saved.preferences ?? {};
 let progress = read(storageKey + '.progress');
@@ -410,10 +412,17 @@ function draw(hint) {
   byId('remaining').textContent = pegs.length;
   byId('jump-count').textContent = Math.max(0, game.moves.length - 1);
 }
+const order = byId('log-order');
+order.addEventListener('change', () => {
+  renderMoves(labels());
+  byId('moves').querySelector('[data-gc-history-scroll]').scrollTop = 0;
+});
+
 function renderMoves(text) {
   const log = byId('log');
   const [opening, ...jumps] = game.moves;
   byId('empty-log').hidden = Boolean(opening);
+  byId('log-sort').hidden = jumps.length < 2;
   log.hidden = !opening;
   log.replaceChildren();
   if (!opening) return;
@@ -428,8 +437,8 @@ function renderMoves(text) {
   start.children[3].textContent = jumps.length;
   log.append(start);
 
-  // The latest jump is visible even when the panel only fits a few rows.
-  for (let i = jumps.length; i > 0; i--) {
+  for (let offset = 0; offset < jumps.length; offset++) {
+    const i = order.value === 'last' ? jumps.length - offset : offset + 1;
     const [from, to] = jumps[i-1];
     const row = document.createElement('li');
     row.className = 'log-jump';
@@ -450,6 +459,10 @@ function render() {
   root.lang = preferences.language;
   root.dir = preferences.language === 'ar' ? 'rtl' : 'ltr';
   document.title = text.title + ' · Games Chest';
+  document.querySelector('meta[name="apple-mobile-web-app-title"]').content = text.title;
+  const manifest = document.querySelector('link[rel="manifest"]');
+  const path = preferences.language === 'pl' ? 'manifest.webmanifest' : 'manifest-' + preferences.language + '.webmanifest';
+  if (manifest.getAttribute('href') !== path) manifest.href = path;
   root.dataset.theme = root.dataset.gcPalette = preferences.contrast ? 'contrast' : preferences.theme;
   if (scenicIds.includes(root.dataset.theme)) root.dataset.scenicReward = root.dataset.theme;
   else delete root.dataset.scenicReward;
