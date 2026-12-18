@@ -410,6 +410,41 @@ function draw(hint) {
   byId('remaining').textContent = pegs.length;
   byId('jump-count').textContent = Math.max(0, game.moves.length - 1);
 }
+function renderMoves(text) {
+  const log = byId('log');
+  const [opening, ...jumps] = game.moves;
+  byId('empty-log').hidden = Boolean(opening);
+  log.hidden = !opening;
+  log.replaceChildren();
+  if (!opening) return;
+
+  const start = document.createElement('li');
+  start.dataset.gcHistoryAnchor = '0';
+  start.className = 'log-opening';
+  start.innerHTML = '<span></span><b class="log-hole"></b><span></span><b></b>';
+  start.children[0].textContent = text.removedPeg;
+  start.children[1].textContent = opening[1];
+  start.children[2].textContent = text.jumps;
+  start.children[3].textContent = jumps.length;
+  log.append(start);
+
+  // The latest jump is visible even when the panel only fits a few rows.
+  for (let i = jumps.length; i > 0; i--) {
+    const [from, to] = jumps[i-1];
+    const row = document.createElement('li');
+    row.className = 'log-jump';
+    row.dataset.gcHistoryAnchor = i;
+    if (i === jumps.length) row.setAttribute('aria-current', 'step');
+    row.setAttribute('aria-label', text.jumpLabel.replace('{n}', i).replace('{from}', from).replace('{to}', to));
+    row.innerHTML = '<span class="log-index" dir="ltr"></span><span class="log-path" dir="ltr">' +
+      '<b class="log-hole"></b><span class="log-arrow" aria-hidden="true">→</span><b class="log-peg"></b></span>';
+    row.querySelector('.log-index').textContent = i + '.';
+    row.querySelector('.log-hole').textContent = from;
+    row.querySelector('.log-peg').textContent = to;
+    log.append(row);
+  }
+}
+
 function render() {
   const text = labels();
   root.lang = preferences.language;
@@ -454,16 +489,7 @@ function render() {
   }
   renderUndoButtons(buttons, game.history, preferences.undo);
   shelf.querySelector('[data-gc-history-close]').setAttribute('aria-label', text.close);
-  drawer.update('moves', () => {
-    const log = byId('log');
-    log.replaceChildren(...game.moves.map(([from,to], index) => {
-      const row = document.createElement('li');
-      row.dataset.gcHistoryAnchor = index;
-      row.textContent = from ? from + ' → ' + to : '−' + to;
-      return row;
-    }));
-    if (!game.moves.length) log.textContent = text.remove;
-  });
+  drawer.update('moves', () => renderMoves(text));
   refreshHeader();
   draw();
   refreshToolbar();
