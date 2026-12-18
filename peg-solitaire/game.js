@@ -193,12 +193,40 @@ const editor = byId('editor');
 const targetStatus = byId('target-status');
 const startButton = reset.querySelector('[value=restart]');
 let drafts;
-let worker, checkTimer, slowTimer;
+// The dialog may open while the current match is still being checked.
+function createCheck() {
+  let worker, timer;
+  function stop() {
+    clearTimeout(timer);
+    worker?.terminate();
+    worker = null;
+  }
+  function start(query, onResult, onSlow, delay) {
+    stop();
+    try {
+      const current = new Worker(new URL('./check-target.js', import.meta.url), { type: 'module' });
+      worker = current;
+      function finish(data) {
+        if (worker !== current) return;
+        stop();
+        onResult(typeof data === 'boolean' ? data : null);
+      }
+      current.onmessage = event => finish(event.data);
+      current.onerror = () => finish(null);
+      timer = setTimeout(onSlow, delay);
+      current.postMessage(query);
+    } catch {
+      stop();
+      onResult(null);
+    }
+  }
+  return { start, stop };
+}
+const editorCheck = createCheck();
+let checkTimer;
 function stopCheck() {
   clearTimeout(checkTimer);
-  clearTimeout(slowTimer);
-  worker?.terminate();
-  worker = null;
+  editorCheck.stop();
 }
 function checkTarget(variant, draft, custom) {
   stopCheck();
@@ -215,26 +243,10 @@ function checkTarget(variant, draft, custom) {
   if (!draft.length || !rules.validTarget(draft)) return show('targetRange', true);
   show('checking', true);
   checkTimer = setTimeout(() => {
-    try {
-      const current = new Worker(new URL('./check-target.js', import.meta.url), { type: 'module' });
-      worker = current;
-      current.onmessage = ({ data }) => {
-        if (worker !== current) return;
-        stopCheck();
-        if (typeof data !== 'boolean') return show('checkFailed', false);
-        show(data ? 'reachable' : 'impossible', !data);
-      };
-      current.onerror = () => {
-        if (worker !== current) return;
-        stopCheck();
-        show('checkFailed', false);
-      };
-      slowTimer = setTimeout(() => show('stillChecking', false), 3000);
-      current.postMessage({ variant, target: draft });
-    } catch {
-      stopCheck();
-      show('checkFailed', false);
-    }
+    editorCheck.start({ variant, target: draft }, data => {
+      if (data === null) return show('checkFailed', false);
+      show(data ? 'reachable' : 'impossible', !data);
+    }, () => show('stillChecking', false), 3000);
   }, 160);
 }
 for (const radio of variants) {
@@ -302,6 +314,24 @@ reset.addEventListener('close', () => {
 });
 const refreshToolbar = GamesChestToolbar.mount(toolbar);
 
+const openingCheck = createCheck();
+let openingHint;
+function checkOpening() {
+  openingCheck.stop();
+  openingHint = null;
+  if (game.moves.length !== 1) return;
+  const opening = game.moves[0][1];
+  openingCheck.start({ variant: game.variant, target: game.target, opening }, possible => {
+    if (possible && !openingHint) return;
+    if (possible === null) openingHint = 'checkFailed';
+    else openingHint = possible ? null : 'badOpening';
+    draw();
+  }, () => {
+    openingHint = 'checkingOpening';
+    draw();
+  }, 500);
+}
+
 let cells;
 function clickField(id) {
   const pegs = position(game);
@@ -319,6 +349,7 @@ function commit() {
   const pegs = position(game);
   const result = boards[game.variant].outcome(pegs, game.target);
   recordResult(result, pegs.length);
+  checkOpening();
   save();
   render();
   GameVictory(result === 'won', labels().win, byId('holes'));
@@ -370,7 +401,12 @@ function draw(hint) {
   });
   const end = result === 'won' ? 'win' : game.target.length ? 'missed' : 'lost';
   const step = !game.moves.length ? 'remove' : selected ? 'land' : 'choose';
-  byId('instructions').textContent = text[result ? end : hint || step];
+  const instructions = byId('instructions');
+  let prompt = hint || step;
+  if (openingHint && (!selected && !hint || openingHint === 'badOpening')) prompt = openingHint;
+  if (result) prompt = end;
+  instructions.toggleAttribute('data-opening-warning', prompt === 'badOpening');
+  instructions.textContent = text[prompt];
   byId('remaining').textContent = pegs.length;
   byId('jump-count').textContent = Math.max(0, game.moves.length - 1);
 }
@@ -477,6 +513,7 @@ file.addEventListener('change', async () => {
   } finally { file.value = ''; }
 });
 if (legacyResults || progress.unlocked.length > previousUnlocks) save();
+checkOpening();
 render();
 GamesChestWelcome.mount({
   game: storageKey,

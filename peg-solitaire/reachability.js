@@ -2,7 +2,10 @@ import { boards } from './engine.js';
 
 // Reverse a jump by exchanging pegs and holes. The target is reachable from
 // some opening exactly when its holes can jump down to one remaining hole.
-export function reachable(variant, target) {
+export function reachable(variant, target, opening = null) {
+  // For a free finish, play forward from the actual board instead. The same
+  // search now reduces the remaining pegs to one peg in any position.
+  if (!target.length && opening !== null) return reachable(variant, [opening]);
   const { fields, full, paths, validTarget } = boards[variant];
   if (!target.length || !validTarget(target)) return false;
   const holes = full.filter(id => !target.includes(id));
@@ -20,7 +23,7 @@ export function reachable(variant, target) {
     high[id] = i < 32 ? 0 : 1 << (i-32);
   });
   const signature = holes.reduce((sum,id) => sum ^ label[id],0);
-  const openings = full.filter(id => label[id] === signature);
+  const openings = full.filter(id => (opening === null || id === opening) && label[id] === signature);
   if (!openings.length) return false;
 
   // Each jump can only decrease this sum or leave it unchanged. Keep at
@@ -48,7 +51,7 @@ export function reachable(variant, target) {
   let nodes = 0, stop;
   function search(lo,hi,n,left) {
     if (left < 0) return false;
-    if (n === 1) return true;
+    if (n === 1) return opening === null || (lo === low[opening] && hi === high[opening]);
     const key = hi * 2**32 + (lo >>> 0);
     const index = (Math.imul(lo,0x9e3779b1) ^ Math.imul(hi,0x85ebca6b)) >>> (32-indexBits);
     if (dead[index] === key) return false;

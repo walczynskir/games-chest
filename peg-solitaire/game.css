@@ -104,6 +104,8 @@ body {
   .cell > span { transition: transform .12s, box-shadow .12s; }
 }
 #instructions { font-size: .94em; padding: .38em .7em; align-self: center; }
+#instructions[data-opening-warning] { box-shadow: inset 0 0 0 2px currentColor; }
+#instructions[data-opening-warning]::before { content: "⚠︎ "; }
 .larger .cell { font-size: clamp(13px,4.6cqw,25px); }
 #choices:not([hidden]) { display: grid; gap: .6em; }
 #choices label { display: flex; gap: .5em; padding: .65em; align-items: center; }
