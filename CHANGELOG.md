@@ -1,3 +1,7 @@
+## 1.10.0
+
+- Dodano pasjans Bisley 0.1.0 pod adresem games-chest.com/bisley/.
+
 ## 1.9.1
 
 - Kafelek Samotnika i menu „Inne gry” prowadzą do solitaire.games-chest.com.

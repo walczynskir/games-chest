@@ -130,5 +130,12 @@
     "it": "Solitario a pioli",
     "uk": "Солітер",
     "icon": "peg-solitaire-icon.png"
+  },
+  {
+    "id": "bisley",
+    "url": "https://games-chest.com/bisley/",
+    "pl": "Bisley",
+    "en": "Bisley",
+    "icon": "bisley-icon.png"
   }
 ]
