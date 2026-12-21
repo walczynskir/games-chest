@@ -57,7 +57,14 @@ body {
   border: 1px dashed currentColor;
   box-shadow: none;
 }
-#bases .gc-solitaire-empty span { opacity: 1; }
+#bases .gc-solitaire-empty [data-gc-suit] {
+  opacity: 1;
+  background: var(--palette-paper);
+  border-radius: .18em;
+  padding: .12em .16em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
 :is([data-theme="classic"],[data-theme="navy"],[data-scenic-reward]) #felt {
   --guide-ink: white;
 }

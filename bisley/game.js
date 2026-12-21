@@ -181,11 +181,13 @@ function draw() {
   byId('instructions').textContent = text[result === 'won' ? 'win' : result === 'lost' ? 'noJumps' : prompt];
   for (const [i, pile] of game.piles.entries()) {
     const base = i >= 13;
+    const kingSuit = suits[i - 17];
     GamesChestSolitaireLayout.renderPile(hosts[i], {
       kind: base ? 'foundation' : 'tableau',
       cards: pile.map(card), label: pileName(i),
-      marker: base ? 'K' + suits[i - 17] : '',
+      marker: kingSuit ? 'K' + kingSuit : '',
       bind(button, { card, top, empty }) {
+        if (empty && kingSuit) button.firstElementChild.dataset.gcSuit = kingSuit;
         if (!top || (!base && empty)) {
           button.disabled = true;
           return;

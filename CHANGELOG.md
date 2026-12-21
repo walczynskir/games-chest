@@ -1,3 +1,7 @@
+## 1.10.1
+
+- Kafelek Bisley ma fioletową ikonę z koroną, pikiem i literą B.
+
 ## 1.10.0
 
 - Dodano pasjans Bisley 0.1.0 pod adresem games-chest.com/bisley/.
