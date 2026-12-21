@@ -1,16 +1,16 @@
 (() => {
   const { languages, names } = DominoLocales;
   const copy = {
-    pl: ['Zaproponuj grę lub zgłoś błąd', 'Osiem Asów'],
-    en: ['Suggest a game or report an issue', 'Eight Aces'],
-    es: ['Sugiere un juego o informa de un problema', 'Ocho ases'],
-    de: ['Spiel vorschlagen oder Fehler melden', 'Acht Asse'],
-    'zh-Hans': ['推荐游戏或报告问题', '八张王牌'],
-    hi: ['खेल सुझाएँ या समस्या बताएँ', 'आठ इक्के'],
-    fr: ['Proposer un jeu ou signaler un problème', 'Huit as'],
-    ar: ['اقترح لعبة أو أبلغ عن مشكلة', 'ثمانية آسات'],
-    it: ['Suggerisci un gioco o segnala un problema', 'Otto assi'],
-    uk: ['Запропонуй гру або повідом про проблему', 'Вісім тузів']
+    pl: 'Zaproponuj grę lub zgłoś błąd',
+    en: 'Suggest a game or report an issue',
+    es: 'Sugiere un juego o informa de un problema',
+    de: 'Spiel vorschlagen oder Fehler melden',
+    'zh-Hans': '推荐游戏或报告问题',
+    hi: 'खेल सुझाएँ या समस्या बताएँ',
+    fr: 'Proposer un jeu ou signaler un problème',
+    ar: 'اقترح لعبة أو أبلغ عن مشكلة',
+    it: 'Suggerisci un gioco o segnala un problema',
+    uk: 'Запропонуй гру або повідом про проблему',
   };
   const installCopy = {
     pl: ['Jak zainstalować grę', 'Uruchom grę w przeglądarce. W Chrome lub Edge wybierz w menu opcję instalacji aplikacji (na Androidzie może być pod „Dodaj do ekranu głównego”). W Safari na iPhonie wybierz „Udostępnij” → „Do ekranu początkowego”, a na Macu „Dodaj do Docka”.'],
@@ -26,15 +26,6 @@
   };
   // Each row follows the language order in DominoLocales.languages.
   const labels = {
-    pegSolitaire: ["Samotnik","Peg Solitaire","Solitario de clavijas","Solitär","孔明棋","पेग सॉलिटेयर","Solitaire","سوليتير الأوتاد","Solitario a pioli","Солітер"],
-    dicePoker: ["Poker kościany","Dice Poker","Póquer de dados","Würfelpoker","骰子扑克","पासा पोकर","Poker aux dés","بوكر النرد","Poker con dadi","Покер на кубиках"],
-    kierki: ["Kierki", "Barbu-King", "Barbu", "Barbu", "凯尔基", "क्येर्की", "Barbu", "باربو كينغ", "Barbu", "Кєркі"],
-    pan: ["Pan", "Pan — Polish Card Game", "Pan — Juego de cartas polaco", "Pan — Polnisches Kartenspiel", "潘 — 波兰纸牌游戏", "पान — पोलिश ताश का खेल", "Pan — Jeu de cartes polonais", "بان — لعبة ورق بولندية", "Pan — Gioco di carte polacco", "Пан — польська карткова гра"],
-    tysiac: ["Tysiąc", "Thousand", "Mil", "Tausend", "一千分", "हज़ार", "Mille", "الألف", "Mille", "Тисяча"],
-    gomoku: ["Pięć w rzędzie", "Five in a Row", "Cinco en raya", "Fünf in einer Reihe", "五子棋", "पाँच एक पंक्ति में", "Cinq en ligne", "خمسة على التوالي", "Cinque in fila", "П’ять у ряд"],
-    garibaldka: ['Garibaldka', 'Russian Bank', 'Crapé', 'Streitpatience', '双人接龙', 'दो खिलाड़ियों का सॉलिटेयर', 'Crapette', 'طنج', 'Crapette', 'Гарібальдка'],
-    sudoku: ["Sudoku (krok po kroku)", "Sudoku (step by step)", "Sudoku (paso a paso)", "Sudoku (Schritt für Schritt)", "Sudoku（循序渐进）", "Sudoku (कदम दर कदम)", "Sudoku (pas à pas)", "Sudoku (خطوة بخطوة)", "Sudoku (passo dopo passo)", "Sudoku (крок за кроком)"],
-    domino: ['Domino', 'Domino', 'Dominó', 'Domino', '多米诺', 'डोमिनो', 'Domino', 'دومينو', 'Domino', 'Доміно'],
     language: ['Język', 'Language', 'Idioma', 'Sprache', '语言', 'भाषा', 'Langue', 'اللغة', 'Lingua', 'Мова'],
     feedbackHelp: [
       'Proponujesz nową grę? Jeśli możesz, dodaj link do zasad lub wklej instrukcję. Zgłaszasz błąd? Opisz, co zrobiłeś tuż przed jego wystąpieniem.',
@@ -57,6 +48,35 @@
     emailDraft: ['Otwórz szkic e-maila', 'Open email draft', 'Abrir borrador de correo', 'E-Mail-Entwurf öffnen', '打开邮件草稿', 'ईमेल का मसौदा खोलें', 'Ouvrir le brouillon du courriel', 'فتح مسودة البريد الإلكتروني', 'Apri la bozza del messaggio', 'Відкрити чернетку листа']
   };
   const installPanel = document.querySelector('#install-games');
+  const filters = document.querySelector('#game-filters');
+  const grid = document.querySelector('#all-games');
+  const status = document.querySelector('#catalog-status');
+  const filterLabels = {
+    all: ['Wszystkie', 'All', 'Todos', 'Alle', '全部', 'सभी', 'Tous', 'الكل', 'Tutti', 'Усі'],
+    cards: ['Karciane', 'Card games', 'Cartas', 'Kartenspiele', '纸牌游戏', 'ताश के खेल', 'Jeux de cartes', 'ألعاب الورق', 'Giochi di carte', 'Карткові ігри'],
+    solitaire: ['Pasjanse', 'Solitaire', 'Solitarios', 'Patiencen', '单人纸牌', 'सॉलिटेयर', 'Solitaire', 'سوليتير', 'Solitari', 'Пасьянси'],
+    board: ['Planszowe i logiczne', 'Board & puzzle', 'Tablero y lógica', 'Brett & Logik', '棋盘和益智', 'बोर्ड और पहेलियाँ', 'Plateau et réflexion', 'ألعاب اللوح والألغاز', 'Da tavolo e logica', 'Настільні й логічні'],
+    dice: ['Kości', 'Dice games', 'Dados', 'Würfelspiele', '骰子游戏', 'पासे के खेल', 'Jeux de dés', 'ألعاب النرد', 'Giochi di dadi', 'Ігри в кості']
+  };
+  const modeLabels = {
+    solo: ['Bez przeciwnika', 'No opponent', 'Sin oponente', 'Ohne Gegner', '无对手', 'बिना प्रतिद्वंद्वी', 'Sans adversaire', 'بلا خصم', 'Senza avversario', 'Без суперника'],
+    computer: ['Z komputerem', 'Vs. computer', 'Contra el ordenador', 'Gegen den Computer', '对战电脑', 'कंप्यूटर के विरुद्ध', 'Contre l’ordinateur', 'ضد الكمبيوتر', 'Contro il computer', 'Проти комп’ютера']
+  };
+  const filterNames = ['Kategorie gier', 'Game categories', 'Categorías de juegos', 'Spielkategorien', '游戏类别', 'खेल की श्रेणियाँ', 'Catégories de jeux', 'فئات الألعاب', 'Categorie dei giochi', 'Категорії ігор'];
+  const loadErrors = ['Nie udało się wczytać gier.', 'Could not load the games.', 'No se pudieron cargar los juegos.', 'Spiele konnten nicht geladen werden.', '无法加载游戏。', 'खेल लोड नहीं हो सके।', 'Impossible de charger les jeux.', 'تعذّر تحميل الألعاب.', 'Impossibile caricare i giochi.', 'Не вдалося завантажити ігри.'];
+  let selectedCategory = 'all';
+  let loadFailed = false;
+  const cards = [];
+  const buttons = Object.entries(filterLabels).map(([category, translations]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      selectedCategory = category;
+      updateCatalog(language.value);
+    });
+    filters.append(button);
+    return { category, translations, button };
+  });
   const language = document.querySelector('#language');
   const form = document.querySelector('#game-feedback');
   const localizedLabels = document.querySelectorAll('[data-label]');
@@ -66,24 +86,83 @@
   function save(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
   }
+  function updateCatalog(value) {
+    const column = languages.indexOf(value);
+    filters.setAttribute('aria-label', filterNames[column]);
+    for (const { category, translations, button } of buttons) {
+      button.textContent = translations[column];
+      button.setAttribute('aria-pressed', String(category === selectedCategory));
+    }
+    let visibleCount = 0;
+    for (const { game, link, name, mode } of cards) {
+      name.textContent = game[value] ?? game.en ?? game.pl;
+      mode.textContent = modeLabels[game.playMode]?.[column] ?? '';
+      mode.hidden = !mode.textContent;
+      link.hidden = selectedCategory !== 'all' && !game.categories?.includes(selectedCategory);
+      if (!link.hidden) visibleCount++;
+    }
+    if (loadFailed) {
+      status.textContent = loadErrors[column];
+    } else if (cards.length) {
+      status.textContent = filterLabels[selectedCategory][column] + ' (' + visibleCount + ')';
+    }
+  }
+  async function loadCatalog() {
+    try {
+      const response = await fetch('games.json', { cache: 'no-cache' });
+      if (!response.ok) throw new Error('Games catalog unavailable');
+      const games = await response.json();
+      const tiles = document.createDocumentFragment();
+      for (const game of games) {
+        const link = document.createElement('a');
+        link.className = 'game';
+        link.href = game.url;
+        link.dataset.umamiEvent = 'play-game';
+        link.dataset.umamiEventGame = game.id;
+        const icon = document.createElement('img');
+        icon.src = game.icon;
+        icon.alt = '';
+        icon.width = icon.height = 64;
+        const name = document.createElement('span');
+        name.className = 'game-name';
+        name.dir = 'auto';
+        const mode = document.createElement('span');
+        mode.className = 'game-mode';
+        link.append(icon, name, mode);
+        tiles.append(link);
+        cards.push({ game, link, name, mode });
+      }
+      updateCatalog(language.value);
+      grid.append(tiles);
+      document.dispatchEvent(new Event('games-chest:catalog-ready'));
+      filters.hidden = false;
+    } catch {
+      loadFailed = true;
+      status.classList.remove('sr-only');
+      updateCatalog(language.value);
+    } finally {
+      grid.removeAttribute('aria-busy');
+    }
+  }
   function applyLanguage(value) {
     document.documentElement.lang = value;
     document.documentElement.dir = value === 'ar' ? 'rtl' : 'ltr';
     const column = languages.indexOf(value);
-    const [feedback, aces] = copy[value];
+    const feedback = copy[value];
     document.querySelector('[data-copy="feedback"]').textContent = feedback;
     for (const element of localizedLabels) {
       element.textContent = labels[element.dataset.label][column];
     }
-    for (const label of document.querySelectorAll('[data-umami-event-game="eight-aces"] span')) label.textContent = aces;
     const [installTitle, installSteps] = installCopy[value];
     installPanel.querySelector('summary').textContent = installTitle;
     document.querySelector('#install-steps').textContent = installSteps;
+    updateCatalog(value);
   }
   language.replaceChildren(...languages.map(value => new Option(names[value], value)));
   const savedLanguage = read('games-chest-language', 'pl');
   language.value = languages.includes(savedLanguage) ? savedLanguage : 'pl';
   applyLanguage(language.value);
+  loadCatalog();
   language.addEventListener('change', () => {
     save('games-chest-language', language.value);
     applyLanguage(language.value);

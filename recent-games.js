@@ -1,4 +1,4 @@
-(() => {
+document.addEventListener('games-chest:catalog-ready', () => {
   const links = [...document.querySelectorAll('[data-umami-event-game]')];
   const known = new Set(links.map(link => link.dataset.umamiEventGame));
   const key = 'games-chest-recent';
@@ -26,4 +26,4 @@
     updateLinks();
   });
   updateLinks();
-})();
+}, { once: true });

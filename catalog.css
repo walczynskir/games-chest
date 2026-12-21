@@ -13,7 +13,7 @@
 }
 body {
   margin: 0 auto;
-  max-width: 48rem;
+  max-width: 66rem;
   padding-inline: clamp(1rem, 5vw, 2rem);
 }
 header {
@@ -26,9 +26,35 @@ header {
 }
 h1 { margin: 0; font-size: 1.125rem; }
 main { padding-block: 1.25rem; }
+.game-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block-end: 1rem;
+}
+.game-filters button {
+  min-block-size: 44px;
+  padding: .4rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: #16482e;
+  color: var(--paper);
+  font: inherit;
+  cursor: pointer;
+}
+.game-filters button:hover { background: #23603f; }
+.game-filters button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.game-filters button:focus-visible,
+.game:focus-visible {
+  outline: 3px solid #ffdc8a;
+  outline-offset: 3px;
+}
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
   gap: .75rem;
 }
 @media (max-width: 32rem) {
@@ -37,10 +63,10 @@ main { padding-block: 1.25rem; }
 .game {
   display: grid;
   justify-items: center;
-  align-content: start;
+  grid-template-rows: auto 1fr auto;
   gap: .5rem;
   min-height: 7.5rem;
-  padding: .65rem;
+  padding: .85rem .55rem;
   border: 1px solid var(--line);
   border-radius: .75rem;
   background: var(--paper);
@@ -51,7 +77,15 @@ main { padding-block: 1.25rem; }
 }
 .game:hover { background: #deebdd; text-decoration: underline; }
 .game img { display: block; border-radius: 6px; }
-.game > span { line-height: 1.25; min-block-size: 2.5em; }
+.game-name { align-self: center; font-weight: 650; line-height: 1.25; }
+.game-mode {
+  padding: .15rem .55rem;
+  border-radius: .3rem;
+  background: #e4eee2;
+  color: #284934;
+  font-size: .8125rem;
+}
+.game[hidden], .game-filters[hidden] { display: none; }
 footer { padding-block: .25rem 1.5rem; }
 summary {
   cursor: pointer;

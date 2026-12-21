@@ -1,3 +1,7 @@
+## 1.12.0
+
+- Dodano filtry kategorii oraz oznaczenia „Bez przeciwnika” i „Z komputerem”. Kafelki katalogu korzystają z listy gier w games.json.
+
 ## 1.11.0
 
 - Dodano pasjans Demon (Canfield) 0.1.0 pod adresem games-chest.com/demon/.

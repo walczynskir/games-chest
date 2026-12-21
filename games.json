@@ -4,28 +4,77 @@
     "url": "https://rsudoku.pl/",
     "pl": "Sudoku (krok po kroku)",
     "en": "Sudoku (step by step)",
-    "icon": "sudoku-logo.svg"
+    "icon": "sudoku-logo.svg",
+    "es": "Sudoku (paso a paso)",
+    "de": "Sudoku (Schritt für Schritt)",
+    "zh-Hans": "Sudoku（循序渐进）",
+    "hi": "Sudoku (कदम दर कदम)",
+    "fr": "Sudoku (pas à pas)",
+    "ar": "Sudoku (خطوة بخطوة)",
+    "it": "Sudoku (passo dopo passo)",
+    "uk": "Sudoku (крок за кроком)",
+    "categories": [
+      "board"
+    ],
+    "playMode": "solo"
   },
   {
     "id": "domino",
     "url": "https://domino.games-chest.com/",
     "pl": "Domino",
     "en": "Domino",
-    "icon": "domino-icon.png"
+    "icon": "domino-icon.png",
+    "es": "Dominó",
+    "de": "Domino",
+    "zh-Hans": "多米诺",
+    "hi": "डोमिनो",
+    "fr": "Domino",
+    "ar": "دومينو",
+    "it": "Domino",
+    "uk": "Доміно",
+    "categories": [
+      "board"
+    ],
+    "playMode": "computer"
   },
   {
     "id": "eight-aces",
     "url": "https://eightaces.games-chest.com/",
     "pl": "Osiem Asów",
     "en": "Eight Aces",
-    "icon": "eightaces-icon.png"
+    "icon": "eightaces-icon.png",
+    "es": "Ocho ases",
+    "de": "Acht Asse",
+    "zh-Hans": "八张王牌",
+    "hi": "आठ इक्के",
+    "fr": "Huit as",
+    "ar": "ثمانية آسات",
+    "it": "Otto assi",
+    "uk": "Вісім тузів",
+    "categories": [
+      "cards",
+      "solitaire"
+    ],
+    "playMode": "solo"
   },
   {
     "id": "garibaldka",
     "url": "https://garibaldka.games-chest.com/",
     "pl": "Garibaldka",
     "en": "Russian Bank",
-    "icon": "garibaldka-icon.png"
+    "icon": "garibaldka-icon.png",
+    "es": "Crapé",
+    "de": "Streitpatience",
+    "zh-Hans": "双人接龙",
+    "hi": "दो खिलाड़ियों का सॉलिटेयर",
+    "fr": "Crapette",
+    "ar": "طنج",
+    "it": "Crapette",
+    "uk": "Гарібальдка",
+    "categories": [
+      "cards"
+    ],
+    "playMode": "computer"
   },
   {
     "id": "piec-w-rzedzie",
@@ -40,7 +89,11 @@
     "ar": "خمسة على التوالي",
     "it": "Cinque in fila",
     "uk": "П’ять у ряд",
-    "icon": "gomoku-icon.png"
+    "icon": "gomoku-icon.png",
+    "categories": [
+      "board"
+    ],
+    "playMode": "computer"
   },
   {
     "id": "kierki",
@@ -55,7 +108,11 @@
     "ar": "باربو كينغ",
     "it": "Barbu",
     "uk": "Кєркі",
-    "icon": "kierki-icon.png"
+    "icon": "kierki-icon.png",
+    "categories": [
+      "cards"
+    ],
+    "playMode": "computer"
   },
   {
     "id": "pan",
@@ -70,7 +127,11 @@
     "ar": "بان — لعبة ورق بولندية",
     "hi": "पान — पोलिश ताश का खेल",
     "zh-Hans": "潘 — 波兰纸牌游戏",
-    "icon": "pan-icon.png"
+    "icon": "pan-icon.png",
+    "categories": [
+      "cards"
+    ],
+    "playMode": "computer"
   },
   {
     "id": "tysiac",
@@ -85,7 +146,11 @@
     "ar": "الألف",
     "hi": "हज़ार",
     "zh-Hans": "一千分",
-    "icon": "tysiac-icon.svg"
+    "icon": "tysiac-icon.svg",
+    "categories": [
+      "cards"
+    ],
+    "playMode": "computer"
   },
   {
     "id": "dice-poker",
@@ -100,21 +165,33 @@
     "ar": "بوكر النرد",
     "hi": "पासा पोकर",
     "zh-Hans": "骰子扑克",
-    "icon": "dice-poker-icon.svg"
+    "icon": "dice-poker-icon.svg",
+    "categories": [
+      "dice"
+    ],
+    "playMode": "computer"
   },
   {
     "id": "358",
     "url": "https://358.games-chest.com/",
     "pl": "3–5–8",
     "en": "3–5–8",
-    "icon": "358-icon.png"
+    "icon": "358-icon.png",
+    "categories": [
+      "cards"
+    ],
+    "playMode": "computer"
   },
   {
     "id": "farkle",
     "url": "https://walczynskir.github.io/farkle-pages/",
     "pl": "Farkle",
     "en": "Farkle",
-    "icon": "farkle-icon-192.png"
+    "icon": "farkle-icon-192.png",
+    "categories": [
+      "dice"
+    ],
+    "playMode": "computer"
   },
   {
     "id": "peg-solitaire",
@@ -129,16 +206,30 @@
     "ar": "سوليتير الأوتاد",
     "it": "Solitario a pioli",
     "uk": "Солітер",
-    "icon": "peg-solitaire-icon.png"
+    "icon": "peg-solitaire-icon.png",
+    "categories": [
+      "board"
+    ],
+    "playMode": "solo"
   },
   {
     "id": "bisley",
     "url": "https://bisley.games-chest.com/",
     "pl": "Bisley",
     "en": "Bisley",
-    "icon": "bisley-icon.png"
+    "icon": "bisley-icon.png",
+    "categories": [
+      "cards",
+      "solitaire"
+    ],
+    "playMode": "solo"
   },
   {
+    "categories": [
+      "cards",
+      "solitaire"
+    ],
+    "playMode": "solo",
     "id": "demon",
     "url": "https://games-chest.com/demon/",
     "pl": "Demon",
