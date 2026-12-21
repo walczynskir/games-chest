@@ -1,3 +1,7 @@
+## 1.10.2
+
+- Kafelek Bisley i menu „Inne gry” prowadzą do bisley.games-chest.com.
+
 ## 1.10.1
 
 - Kafelek Bisley ma fioletową ikonę z koroną, pikiem i literą B.
