@@ -5,6 +5,7 @@ body {
   font: 1rem/1.45 system-ui, sans-serif;
 }
 :root[data-large-text] body { font-size: 1.125rem; }
+#help-dialog [data-gc-suit] { display: inline-block; white-space: nowrap; }
 #brand img { flex: none; border-radius: 20%; }
 .gc-game-page { --gc-page-max-width: 1090px; --gc-page-fullscreen-gap: 8px; }
 #board { background: var(--palette-paper); }

@@ -314,6 +314,21 @@ function renderMoves() {
   }
 }
 
+function renderHelpText(element, text) {
+  const parts = text.split(/(\p{Nd}+[♥♦♣♠])/u);
+  element.replaceChildren(...parts.map((part, i) => {
+    if (i % 2 === 0) return part;
+    const symbol = part.at(-1);
+    const example = document.createElement('bdi');
+    example.dir = 'ltr';
+    example.dataset.gcSuit = symbol;
+    example.setAttribute('role', 'img');
+    example.setAttribute('aria-label', part.slice(0, -1) + ' ' + labels().suits.split(' ')[suits.indexOf(symbol)]);
+    example.textContent = part;
+    return example;
+  }));
+}
+
 function render() {
   const text = labels();
   root.lang = preferences.language;
@@ -337,7 +352,11 @@ function render() {
   byId('columns').setAttribute('aria-label', text.columns);
   byId('bases').setAttribute('aria-label', text.bases);
   toolbar.setAttribute('aria-label', text.title);
-  for (const element of document.querySelectorAll('[data-copy]')) element.textContent = text[element.dataset.copy];
+  for (const element of document.querySelectorAll('[data-copy]')) {
+    const value = text[element.dataset.copy];
+    if (element.closest('#help-dialog')) renderHelpText(element, value);
+    else element.textContent = value;
+  }
   byId('fullscreen').setAttribute('aria-pressed', fullscreen);
   byId("fullscreen").setAttribute("aria-label", fullscreen ? text.exitFullscreen : text.fullscreen);
   byId("help").setAttribute("aria-label", text.help);
