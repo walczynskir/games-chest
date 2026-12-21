@@ -7,6 +7,7 @@ import { copy, languages } from './strings.js';
 import { suits, suit, rank, deal, move, targets, collected, outcome } from './engine.js';
 import { newMatch, resume, act, navigate, snapshot, validId } from './session.js';
 import { mergeProgress, updateRewards } from './progress.js';
+import { migrateSave } from './migration.js';
 
 const storageKey = 'bisley';
 const byId = id => document.getElementById(id);
@@ -30,6 +31,7 @@ function read(key) {
   catch { return {}; }
 }
 bindGamePageOrientation(document.body);
+await migrateSave();
 const saved = read(storageKey);
 const previous = saved.preferences ?? {};
 let progress = read(storageKey + '.progress');
