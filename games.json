@@ -137,5 +137,12 @@
     "pl": "Bisley",
     "en": "Bisley",
     "icon": "bisley-icon.png"
+  },
+  {
+    "id": "demon",
+    "url": "https://games-chest.com/demon/",
+    "pl": "Demon",
+    "en": "Demon",
+    "icon": "demon-icon.png"
   }
 ]

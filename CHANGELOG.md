@@ -1,3 +1,7 @@
+## 1.11.0
+
+- Dodano pasjans Demon (Canfield) 0.1.0 pod adresem games-chest.com/demon/.
+
 ## 1.10.2
 
 - Kafelek Bisley i menu „Inne gry” prowadzą do bisley.games-chest.com.
