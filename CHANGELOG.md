@@ -1,3 +1,7 @@
+## 1.12.1
+
+- Kafelek Demona i menu „Inne gry” prowadzą do demon.games-chest.com.
+
 ## 1.12.0
 
 - Dodano filtry kategorii oraz oznaczenia „Bez przeciwnika” i „Z komputerem”. Kafelki katalogu korzystają z listy gier w games.json.
