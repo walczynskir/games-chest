@@ -1,4 +1,4 @@
-const current = 'https://fifteen-puzzle.games-chest.com';
+const current = 'https://fifteen.games-chest.com';
 const previous = 'https://games-chest.com';
 
 // Keep the original PWA usable offline, and allow explicit access to the old save.
