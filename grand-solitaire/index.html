@@ -40,6 +40,7 @@
   <link rel="stylesheet" href="vendor/games-chest-ui/card-stack.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/card-motion.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/solitaire-layout.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/card-pile.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/solitaire-panel.css">
   <link rel="stylesheet" href="game.css">
   <script defer src="vendor/games-chest-ui/playing-card.js"></script>
@@ -122,7 +123,7 @@
           </button>
         </div>
       </nav>
-      <section id="board" class="gc-solitaire-panel" data-gc-game-panel aria-label="Pasjans Wielki">
+      <section id="board" data-gc-compact-prompt class="gc-solitaire-panel" data-gc-game-panel aria-label="Pasjans Wielki">
         <div class="gc-solitaire-panel__progress">
           <span id="base-label" data-copy="bases"></span>
           <progress id="meter" aria-labelledby="base-label" max="104"></progress>
@@ -131,11 +132,11 @@
         </div>
         <div class="gc-solitaire-panel__play">
           <div class="gc-solitaire-panel__felt gc-theme-scene-table" id="felt">
-            <div id="table" dir="ltr">
+            <div id="table" data-gc-uniform-piles dir="ltr">
               <div id="columns" role="group"></div>
               <div id="bases" role="group"></div>
             </div>
-            <div class="gc-solitaire-panel__deck" id="supply" role="group">
+            <div class="gc-solitaire-panel__deck" id="supply" data-gc-uniform-piles role="group">
             </div>
           </div>
         </div>
@@ -173,7 +174,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.1.2</span>
+    <span id="footer-version" translate="no">v0.1.3</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -191,10 +192,6 @@
         <section data-gc-settings-backup></section>
       </div>
     </div>
-  </dialog>
-
-  <dialog id="column-view">
-    <div id="column-cards" dir="ltr"></div>
   </dialog>
 
   <dialog id="help-dialog">

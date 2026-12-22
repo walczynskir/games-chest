@@ -1,3 +1,4 @@
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js';
 import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js';
 import { mountGameHeader } from './vendor/games-chest-ui/game-header.js';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js';
@@ -178,19 +179,10 @@ felt.addEventListener('keydown', event => {
   }
 });
 
-let inspected;
-const columnView = GamesChestDialogWindow.mount(byId('column-view'), {
-  accentHeader: true,
-  restoreFocus: () => focusCard(inspected),
+const columnView = mountCardPileViewer({
+  id: 'column-view', labels, beforeOpen: () => stack.reset(),
+  restoreFocus: host => focusCard(hosts.indexOf(host)),
 });
-function inspectColumn(i) {
-  inspected = i;
-  stack.reset();
-  byId('column-cards').replaceChildren(...game.piles[i].map(id =>
-    GamesChestPlayingCard.face(card(id), 'solitaire')));
-  columnView.render({ heading: pileName(i), closeLabel: labels().close });
-  columnView.open();
-}
 
 function draw() {
   const text = labels();
@@ -212,12 +204,13 @@ function draw() {
     const symbol = foundation ? suits[baseSuit(i)] : '';
     const label = stock && recycle ? text.recycle : stock && pile.length ? text.draw : pileName(i);
     GamesChestSolitaireLayout.renderPile(hosts[i], {
+      preview: column ? columnView : undefined,
       kind: column ? 'tableau' : foundation ? 'foundation' : stock ? 'stock' : 'waste',
       cards: stock ? [] : (column ? pile : pile.slice(-1)).map(card),
       count: pile.length, label, backLabel: text.stock, redeal: stock && recycle,
       showCount: stock && !!pile.length,
       marker: foundation ? 'A' + symbol : '',
-      bind(button, { card, top, empty, index }) {
+      bind(button, { card, top, empty }) {
         if (empty && foundation) {
           button.firstElementChild.dataset.gcSuit = symbol;
           button.setAttribute('aria-label', label + ' · A');
@@ -225,14 +218,6 @@ function draw() {
         if (stock) {
           button.disabled = !!result || (!recycle && empty);
           button.addEventListener('click', () => play(STOCK, WASTE));
-          return;
-        }
-        if (!top) {
-          // All exposed edges open the same view. Only one is a Tab stop.
-          if (index !== 0) button.tabIndex = -1;
-          button.setAttribute('aria-haspopup', 'dialog');
-          button.setAttribute('aria-label', text.zoom + ' · ' + label + ' · ' + card.label);
-          button.addEventListener('click', () => inspectColumn(i));
           return;
         }
         if (result || (empty && i === WASTE)) {

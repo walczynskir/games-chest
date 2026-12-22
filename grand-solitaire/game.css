@@ -21,11 +21,6 @@ body {
   height: clamp(440px, 51vw, 630px);
 }
 /* Resolve dimensions on the felt before entering the individual piles. */
-@property --grand-card {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 40px;
-}
 @property --grand-gap {
   syntax: "<length>";
   inherits: true;
@@ -44,16 +39,10 @@ body {
 }
 :is([data-theme="classic"],[data-theme="navy"],[data-scenic-reward]) #felt { --guide-ink: white; }
 #table, #supply {
-  --cell-width: calc((100cqw - 11 * var(--grand-gap)) / 12);
-  --row-space: calc(100cqh - 2 * var(--grand-gap) - 1px);
-  /* Each row needs two full faces (base and column) and the exposed
-     edges. Allow just over 3px per edge for a 17-card pile, including
-     rounding, up to a third of the available space on short screens. */
-  --edge-space: clamp(var(--row-space) * .18, 52px, var(--row-space) / 3);
-  --grand-card: min(var(--cell-width), (var(--row-space) - var(--edge-space)) / 2.96);
-  --face-height: calc(1.48 * var(--grand-card));
+  --gc-grid-cell: calc((100cqw - 11 * var(--grand-gap)) / 12);
+  --gc-grid-row: calc(100cqh - 2 * var(--grand-gap) - 1px);
+  --gc-grid-edges: 16;
 }
-#felt .gc-solitaire-slot { --gc-slot-size: var(--grand-card); }
 #table { display: contents; }
 #columns, #bases, #supply {
   display: grid;
@@ -70,7 +59,7 @@ body {
 }
 #bases {
   grid-area: 1 / 1 / 2 / 9;
-  height: var(--face-height);
+  height: var(--gc-grid-card-height);
   grid-template: minmax(0, 1fr) / repeat(8, minmax(0, 1fr));
 }
 :where(#supply) { grid-area: 1 / 11 / 2 / -1; }
@@ -95,15 +84,15 @@ body {
     row-gap: calc(2 * var(--grand-gap));
   }
   #table, #supply {
-    --cell-width: calc((100cqw - 5 * var(--grand-gap)) / 6);
-    --row-space: calc((100cqh - 8 * var(--grand-gap) - 1px) / 2);
+    --gc-grid-cell: calc((100cqw - 5 * var(--grand-gap)) / 6);
+    --gc-grid-row: calc((100cqh - 8 * var(--grand-gap) - 1px) / 2);
   }
   #bases {
     grid-column: 1 / 5;
-    height: calc(2 * var(--face-height) + var(--grand-gap));
+    height: calc(2 * var(--gc-grid-card-height) + var(--grand-gap));
     grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
   }
-  #supply { grid-column: 5 / 7; height: var(--face-height); align-self: center; }
+  #supply { grid-column: 5 / 7; height: var(--gc-grid-card-height); align-self: center; }
   #columns {
     grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
     row-gap: calc(3 * var(--grand-gap));
@@ -116,7 +105,7 @@ body {
     .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(310px, 54vw, 410px); }
     #felt { --felt-inset: 6px; --grand-gap: 3px; }
     #table, #supply {
-      --cell-width: calc((100cqw - 12 * var(--grand-gap)) / 13);
+      --gc-grid-cell: calc((100cqw - 12 * var(--grand-gap)) / 13);
     }
     #table {
       display: grid;
@@ -127,7 +116,7 @@ body {
     }
     #bases {
       grid-area: 1 / 1;
-      height: var(--face-height);
+      height: var(--gc-grid-card-height);
       grid-template: minmax(0, 1fr) / repeat(8, minmax(0, 1fr));
       width: 72%;
       justify-self: center;
@@ -141,41 +130,28 @@ body {
     #supply {
       height: auto;
       align-self: stretch;
-      width: var(--grand-card);
-      grid-template: repeat(2, var(--face-height)) / minmax(0, 1fr);
+      width: var(--gc-grid-card);
+      grid-template: repeat(2, var(--gc-grid-card-height)) / minmax(0, 1fr);
       align-content: space-evenly;
     }
   }
-}
-@media (orientation: landscape) and (max-height: 420px) {
-  [data-gc-page-fullscreen] #instructions { min-block-size: 0; margin: 3px 0 0; }
 }
 /* On the shortest phones keep the full height for the exposed ranks. */
 @media (orientation: landscape) and (max-height: 340px) {
   body[data-gc-page-orientation="landscape"] [data-gc-page-fullscreen] {
     #felt { --grand-gap: 2px; }
     #table, #supply {
-      --grand-card: min((100cqw - 16 * var(--grand-gap)) / 17, (100cqh - var(--grand-gap)) / 2.96);
+      --gc-grid-cell: calc((100cqw - 16 * var(--grand-gap)) / 17);
+      --gc-grid-row: calc(100cqh - var(--grand-gap));
+      --gc-grid-space: 0px;
     }
-    #table { grid-template: minmax(0, 1fr) / calc(4 * var(--grand-card) + 3 * var(--grand-gap)) minmax(0, 1fr); }
+    #table { grid-template: minmax(0, 1fr) / calc(4 * var(--gc-grid-card) + 3 * var(--grand-gap)) minmax(0, 1fr); }
     #bases {
       width: 100%;
       grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
       align-self: center;
-      height: calc(2 * var(--face-height) + var(--grand-gap));
+      height: calc(2 * var(--gc-grid-card-height) + var(--grand-gap));
     }
     #columns { grid-area: 1 / 2; border: 0; padding: 0; }
   }
 }
-
-#column-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
-  justify-items: center;
-  gap: 8px;
-}
-#column-cards .gc-playing-card {
-  width: min(100%, 96px);
-  aspect-ratio: 1 / 1.48;
-}
-#columns [aria-haspopup="dialog"] { cursor: zoom-in; }
