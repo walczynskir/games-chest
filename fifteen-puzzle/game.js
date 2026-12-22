@@ -9,7 +9,7 @@ import { boards, variants, solved } from './engine.js';
 import { newMatch, restore, act, navigate, snapshot } from './session.js';
 import { mergeProgress, updateRewards, validResults } from './progress.js';
 import { paint, bindMoves, bindTrial, settleTile } from './view.js';
-import { defaultResistance, maxResistance, validResistance } from './resistance.js';
+import { defaultResistance, maxResistance, validResistance, tightness } from './resistance.js';
 
 const storageKey = 'fifteen-puzzle';
 const byId = id => document.getElementById(id);
@@ -112,6 +112,7 @@ const renderHelp = GamesChestHelpDialog.mount(byId('help-dialog'), {
   restoreFocus: () => GamesChestToolbar.focus(byId('help')),
 });
 const resistance = () => preferences.resistance;
+const updateTileFit = () => root.style.setProperty('--tile-fit', tightness(resistance()));
 const slider = GamesChestLevelSlider.mount(byId('resistance-control'), { id: 'resistance', min: 0 });
 const resistanceLabel = document.createElement('span');
 resistanceLabel.className = 'setting-caption';
@@ -121,6 +122,7 @@ const resistanceLevels = Array.from({ length: maxResistance + 1 }, (_, value) =>
 bindTrial(byId('trial'), resistance);
 slider.input.addEventListener('input', () => {
   preferences.resistance = slider.value;
+  updateTileFit();
   save();
   showSaveResult();
 });
@@ -350,6 +352,7 @@ function render() {
       next: next && { name: next.label, ...next.reward, detail: next.reward.description } },
   });
   settings.render(preferences.language);
+  updateTileFit();
   resistanceTiming.textContent = text.immediate;
   resistanceLabel.replaceChildren(text.resistance + ' ', resistanceTiming);
   slider.set({

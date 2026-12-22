@@ -51,7 +51,6 @@ export function paint(host, variant, tiles = boards[variant].goal, text) {
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const translate = (dx, dy, fraction) => 'translate(' + dx*fraction + 'px,' + dy*fraction + 'px)';
 
-// One soft rebound, smaller than the gap between adjacent tiles.
 export function settleTile(cell, dx, dy, fraction, level) {
   if (reducedMotion.matches || fraction <= 0) return;
   cell.animate([{ transform: translate(dx, dy, fraction) }, { transform: 'none' }], releaseMotion(fraction, level));

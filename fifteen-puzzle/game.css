@@ -92,6 +92,10 @@ figcaption { font-size: .9em; font-weight: bold; margin-bottom: 5px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   #motion-note { display: none; }
+  :is(#puzzle:not([data-shape=peter]), #trial) .cell {
+    --gap: calc((.033 - .018 * var(--tile-fit)) * var(--unit));
+    border-radius: calc(9% - 3% * var(--tile-fit));
+  }
 }
 .cell {
   --unit: calc(100cqw / var(--cols));
