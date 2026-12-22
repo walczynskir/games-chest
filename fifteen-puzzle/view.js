@@ -66,7 +66,7 @@ export function bindMoves(host, resistance, play) {
   };
   const advance = () => {
     const now = performance.now();
-    const step = (now - drag.last) / pullDuration;
+    const step = (now - drag.last) / pullDuration(drag.attracted ? resistance() : 0);
     drag.last = now;
     drag.pull = drag.attracted ? Math.min(1, drag.pull + step) : Math.max(0, drag.pull - step);
     position();
