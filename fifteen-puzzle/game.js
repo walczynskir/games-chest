@@ -5,6 +5,7 @@ import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
 import { mountGameClock, formatGameTime } from './vendor/games-chest-ui/game-clock.js';
 import { copy, languages } from './strings.js';
+import { migrateSave } from './migration.js';
 import { boards, variants, solved } from './engine.js';
 import { newMatch, restore, act, navigate, snapshot } from './session.js';
 import { mergeProgress, updateRewards, validResults } from './progress.js';
@@ -33,6 +34,7 @@ function read(key) {
 }
 bindGamePageOrientation(document.body);
 
+await migrateSave();
 const saved = read(storageKey);
 const previous = saved.preferences ?? {};
 let progress = read(storageKey + '.progress');

@@ -1,5 +1,5 @@
-const release = "0.3.5";
-const revision = "1827998d07cafe4af31190c40e3267dfdcce3e3f6ffbb12efc2f8abcb8f9bb61";
+const release = "0.4.0";
+const revision = "10917ceae556d7b9ee675753f6657483f31b40230d02f04493c2f53745e25fe4";
 const files = [
   "UI-NOTICES.md",
   "credits.html",
@@ -20,10 +20,12 @@ const files = [
   "manifest-uk.webmanifest",
   "manifest-zh-Hans.webmanifest",
   "manifest.webmanifest",
+  "migration.js",
   "progress.js",
   "resistance.js",
   "session.js",
   "strings.js",
+  "transfer.html",
   "vendor/games-chest-ui/andromeda-portrait.webp",
   "vendor/games-chest-ui/beach.webp",
   "vendor/games-chest-ui/classic-control-borders.css",
