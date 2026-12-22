@@ -1,5 +1,5 @@
-const release = "0.2.0";
-const revision = "3b7d8b38969b4e225cdd0ce6537dec4785ef458acf1f881b6c7d1ca1c9dbeeed";
+const release = "0.3.0";
+const revision = "5ead7c18b4fc2fc52f714d08797bec4d3c0413356d0fe04b54bff00fd83ee286";
 const files = [
   "UI-NOTICES.md",
   "credits.html",
@@ -21,6 +21,7 @@ const files = [
   "manifest-zh-Hans.webmanifest",
   "manifest.webmanifest",
   "progress.js",
+  "resistance.js",
   "session.js",
   "strings.js",
   "vendor/games-chest-ui/andromeda-portrait.webp",
@@ -67,6 +68,8 @@ const files = [
   "vendor/games-chest-ui/history-panel.js",
   "vendor/games-chest-ui/language-flags.png",
   "vendor/games-chest-ui/language-menu.js",
+  "vendor/games-chest-ui/level-slider.css",
+  "vendor/games-chest-ui/level-slider.js",
   "vendor/games-chest-ui/manifest.json",
   "vendor/games-chest-ui/new-game-button.css",
   "vendor/games-chest-ui/new-game-button.js",

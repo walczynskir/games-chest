@@ -1,4 +1,5 @@
 import { boards, neighbors, solved } from './engine.js';
+import { dragFraction, releaseMotion } from './resistance.js';
 
 function lines({ edges, points }) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -51,22 +52,19 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const translate = (dx, dy, fraction) => 'translate(' + dx*fraction + 'px,' + dy*fraction + 'px)';
 
 // One soft rebound, smaller than the gap between adjacent tiles.
-export function settleTile(cell, dx, dy, fraction) {
+export function settleTile(cell, dx, dy, fraction, level) {
   if (reducedMotion.matches || fraction <= 0) return;
-  cell.animate([{ transform: translate(dx, dy, fraction) }, { transform: 'none' }], {
-    duration: 110 + 130 * Math.sqrt(fraction),
-    easing: 'cubic-bezier(.27, .08, .23, 1.18)',
-  });
+  cell.animate([{ transform: translate(dx, dy, fraction) }, { transform: 'none' }], releaseMotion(fraction, level));
 }
 
-export function bindMoves(host, play) {
+export function bindMoves(host, resistance, play) {
   let drag;
   const cancel = () => {
     if (!drag) return;
     const { cell, dx, dy, fraction } = drag;
     drag = null;
     cell.style.removeProperty('transform');
-    settleTile(cell, dx, dy, fraction);
+    settleTile(cell, dx, dy, fraction, resistance());
   };
   host.addEventListener('pointerdown', event => {
     const cell = event.target.closest('button:enabled');
@@ -86,7 +84,7 @@ export function bindMoves(host, play) {
     // Measure intent before applying resistance, so the release threshold stays the same.
     const travel = Math.max(0, (a*dx + b*dy) / (dx*dx + dy*dy));
     drag.accepted = travel >= .35;
-    drag.fraction = Math.min(1, reducedMotion.matches ? travel : .9 * travel / (1 + .1 * travel));
+    drag.fraction = dragFraction(travel, reducedMotion.matches ? 0 : resistance());
     cell.style.transform = translate(dx, dy, drag.fraction);
   });
   host.addEventListener('pointerup', event => {
@@ -104,5 +102,14 @@ export function bindMoves(host, play) {
   });
   host.addEventListener('keydown', event => {
     if (event.key === 'Escape') cancel();
+  });
+}
+
+export function bindTrial(host, resistance) {
+  const cell = host.querySelector('button');
+  const gap = host.querySelector('.space');
+  bindMoves(host, resistance, (_index, _keyboard, fraction = 0) => {
+    host.toggleAttribute('data-end');
+    settleTile(cell, gap.offsetLeft - cell.offsetLeft, 0, 1 - fraction, resistance());
   });
 }

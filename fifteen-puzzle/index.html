@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="vendor/games-chest-ui/help-dialog.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/dialog-buttons.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-settings.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/level-slider.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-welcome.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/game-panel.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/game-page.css">
@@ -54,6 +55,7 @@
   <script defer src="vendor/games-chest-ui/shared-preferences.js"></script>
   <script defer src="vendor/games-chest-ui/shared-footer.js"></script>
   <script defer src="vendor/games-chest-ui/shared-progress-backup.js"></script>
+  <script defer src="vendor/games-chest-ui/level-slider.js"></script>
   <script id="game-entry" type="module" src="game.js"
     data-pwa-install="vendor/games-chest-ui/game-install.js"
     data-pwa-update="vendor/games-chest-ui/game-update.js"></script>
@@ -161,7 +163,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.2.0</span>
+    <span id="footer-version" translate="no">v0.3.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -174,6 +176,17 @@
       </header>
       <div class="settings-body">
         <p class="settings-summary" data-copy="autosave">Zmiany zapisują się automatycznie.</p>
+        <div class="setting-item">
+          <div id="resistance-control"></div>
+          <div class="trial">
+            <span id="try-tile" data-copy="tryTile"></span>
+            <div id="trial" class="tray" dir="ltr">
+              <button type="button" class="cell" data-index="0" aria-labelledby="try-tile">15</button>
+              <span class="cell space" aria-hidden="true"></span>
+            </div>
+          </div>
+          <p role="status" id="motion-note" data-copy="motionNote"></p>
+        </div>
         <div data-gc-settings-undo></div>
         <section data-gc-settings-backup></section>
       </div>

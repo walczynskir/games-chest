@@ -8,7 +8,8 @@ import { copy, languages } from './strings.js';
 import { boards, variants, solved } from './engine.js';
 import { newMatch, restore, act, navigate, snapshot } from './session.js';
 import { mergeProgress, updateRewards, validResults } from './progress.js';
-import { paint, bindMoves, settleTile } from './view.js';
+import { paint, bindMoves, bindTrial, settleTile } from './view.js';
+import { defaultResistance, maxResistance, validResistance } from './resistance.js';
 
 const storageKey = 'fifteen-puzzle';
 const byId = id => document.getElementById(id);
@@ -19,9 +20,10 @@ const toolbar = byId('toolbar');
 const gallery = GamesChestThemeGallery;
 const { standardIds, scenicIds } = gallery.catalogue;
 const themeIds = [...standardIds, ...scenicIds];
+const legacyOptions = { undo: value => typeof value === 'boolean', variant: value => variants.includes(value) };
 const schema = {
   game: storageKey, languages,
-  options: { undo: value => typeof value === 'boolean', variant: value => variants.includes(value) },
+  options: { ...legacyOptions, resistance: validResistance },
   validProgress: data => data && validResults(data.results) &&
     Object.keys(data).length === 2 && Array.isArray(data.unlocked) && data.unlocked.every(theme => scenicIds.includes(theme)),
 };
@@ -40,6 +42,7 @@ let preferences = {
   theme: [...standardIds, ...progress.unlocked].includes(previous.theme) ? previous.theme : 'classic',
   large: previous.large === true, contrast: previous.contrast === true,
   undo: previous.undo === true,
+  resistance: validResistance(previous.resistance) ? previous.resistance : defaultResistance,
   variant: variants.includes(previous.variant) ? previous.variant : 'classic',
 };
 let game = restore(saved.match) ?? newMatch(preferences.variant);
@@ -107,6 +110,19 @@ const renderProgress = GamesChestProgressOverview.mount({
 const renderHelp = GamesChestHelpDialog.mount(byId('help-dialog'), {
   opener: byId('help'),
   restoreFocus: () => GamesChestToolbar.focus(byId('help')),
+});
+const resistance = () => preferences.resistance;
+const slider = GamesChestLevelSlider.mount(byId('resistance-control'), { id: 'resistance', min: 0 });
+const resistanceLabel = document.createElement('span');
+resistanceLabel.className = 'setting-caption';
+const resistanceTiming = document.createElement('small');
+resistanceTiming.className = 'setting-timing';
+const resistanceLevels = Array.from({ length: maxResistance + 1 }, (_, value) => ({ value, label: value + ' / ' + maxResistance }));
+bindTrial(byId('trial'), resistance);
+slider.input.addEventListener('input', () => {
+  preferences.resistance = slider.value;
+  save();
+  showSaveResult();
 });
 const settings = mountSettingsDialog(byId('settings'), {
   opener: byId('settings-button'),
@@ -229,12 +245,12 @@ function commit(to, keyboard = false, fraction = 0) {
   else draw();
   const cell = puzzle.querySelector('[data-index="' + to + '"]');
   const space = puzzle.querySelector('.space');
-  settleTile(cell, space.offsetLeft - cell.offsetLeft, space.offsetTop - cell.offsetTop, 1 - fraction);
+  settleTile(cell, space.offsetLeft - cell.offsetLeft, space.offsetTop - cell.offsetTop, 1 - fraction, resistance());
   if (keyboard) (won ? byId('new-game') : cell).focus({ preventScroll: true });
   if (won) GameVictory(true, labels().win, puzzle);
 }
 
-bindMoves(puzzle, (from, keyboard, fraction) => {
+bindMoves(puzzle, resistance, (from, keyboard, fraction) => {
   const to = game.tiles.indexOf(null);
   if (!clock.paused && act(game, from)) {
     clock.start();
@@ -280,6 +296,11 @@ function renderMoves() {
     else log.append(row);
   }
   latest()?.setAttribute('aria-current', 'step');
+}
+
+function showSaveResult() {
+  settings.showSaveResult(!saveFailed, { scroll: false });
+  byId('save-note').textContent = saveFailed ? labels().saveError : '';
 }
 
 function render() {
@@ -329,8 +350,14 @@ function render() {
       next: next && { name: next.label, ...next.reward, detail: next.reward.description } },
   });
   settings.render(preferences.language);
-  settings.showSaveResult(!saveFailed, { scroll: false });
-  byId('save-note').textContent = saveFailed ? text.saveError : '';
+  resistanceTiming.textContent = text.immediate;
+  resistanceLabel.replaceChildren(text.resistance + ' ', resistanceTiming);
+  slider.set({
+    label: resistanceLabel, value: resistance(), helpLabel: text.aboutOption, help: text.resistanceHelp,
+    levels: resistanceLevels,
+  });
+  byId('resistance-value').dir = 'ltr';
+  showSaveResult();
   for (const [key, button] of Object.entries(buttons)) {
     button.querySelector('[data-gc-toolbar-label]').textContent = undoRedoText(key, preferences.language);
     button.setAttribute("aria-label", undoRedoText(key, preferences.language));
@@ -378,7 +405,9 @@ file.addEventListener('change', async () => {
   if (!source) return;
   try {
     if (source.size > GamesChestBackup.maxBytes) throw Error();
-    imported = GamesChestBackup.parse(await source.text(), schema);
+    const content = await source.text();
+    const legacy = JSON.parse(content)?.configuration?.options?.resistance === undefined;
+    imported = GamesChestBackup.parse(content, legacy ? { ...schema, options: legacyOptions } : schema);
     if (![...standardIds, ...imported.progress.unlocked].includes(imported.preferences.theme)) throw Error();
     byId('backup-preview').textContent = labels().backupPreview.replace('{count}', Object.keys(imported.progress.results).length);
     confirmRestore({ opener: importButton, heading: labels().backupImport, closeLabel: labels().close });
