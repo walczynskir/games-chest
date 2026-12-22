@@ -3,6 +3,7 @@ import { mountGameHeader } from './vendor/games-chest-ui/game-header.js';
 import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js';
 import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
+import { mountGameClock, formatGameTime } from './vendor/games-chest-ui/game-clock.js';
 import { copy, languages } from './strings.js';
 import { boards, variants, solved } from './engine.js';
 import { newMatch, restore, act, navigate, snapshot } from './session.js';
@@ -48,18 +49,38 @@ let saveFailed = false;
 const labels = () => copy[preferences.language];
 const pending = () => game.moves.length > 0 && !progress.results[game.id];
 
+const clock = mountGameClock(byId('clock'), {
+  language: preferences.language, cover: byId('play'),
+  saved: game.id === saved.match?.id ? saved.match.timing : null,
+  started: game.moves.length > 0, finished: Boolean(progress.results[game.id]),
+  onCheckpoint() {
+    // A background tab must not replace a newer match or its progress.
+    if (read(storageKey).match?.id === game.id) saveMatch();
+  },
+  onPauseChange: draw,
+});
+
 function recordResult(interrupted = false) {
   if (!pending() || (!interrupted && !solved(game.variant, game.tiles))) return;
-  progress.results[game.id] = { variant: game.variant, moves: interrupted ? null : game.cursor };
+  const result = { variant: game.variant, moves: interrupted ? null : game.cursor };
+  if (!interrupted && clock.finish()) {
+    const timing = clock.snapshot();
+    if (!timing.partial) result.ms = timing.ms;
+  }
+  progress.results[game.id] = result;
   stats = updateRewards(progress);
 }
 
+function saveMatch() {
+  const match = { ...snapshot(game), timing: clock.snapshot() };
+  try { localStorage.setItem(storageKey, JSON.stringify({ preferences, match })); }
+  catch { saveFailed = true; }
+}
 function save() {
   try {
     localStorage.setItem(storageKey + '.progress', JSON.stringify(progress));
-    const match = snapshot(game);
-    localStorage.setItem(storageKey, JSON.stringify({ preferences, match }));
     saveFailed = false;
+    saveMatch();
   } catch { saveFailed = true; }
 }
 function changePreferences(changes) {
@@ -124,7 +145,7 @@ function draw() {
   const target = byId('goal');
   if (target.dataset.shape !== variant) paint(target, variant);
   target.setAttribute('aria-label', text.goal + ' · ' + goal.map(n => n ?? text.empty).join(', '));
-  renderUndoButtons(buttons, game.history, preferences.undo);
+  renderUndoButtons(buttons, game.history, preferences.undo, clock.paused);
   drawer.update('moves', renderMoves);
   updateNewGame({ label: text.newGame, startLabel: text.newGame + ' · ' + text[preferences.variant],
     optionsLabel: text.options, confirmStart: pending() });
@@ -192,6 +213,7 @@ function restart(variant) {
   recordResult(true);
   preferences.variant = variant;
   game = next;
+  clock.reset();
   drawer.reset();
   GameVictory(false);
   save();
@@ -214,12 +236,15 @@ function commit(to, keyboard = false, fraction = 0) {
 
 bindMoves(puzzle, (from, keyboard, fraction) => {
   const to = game.tiles.indexOf(null);
-  if (act(game, from)) commit(to, keyboard, fraction);
+  if (!clock.paused && act(game, from)) {
+    clock.start();
+    commit(to, keyboard, fraction);
+  }
 });
 for (const [action, button] of Object.entries(buttons)) {
   button.addEventListener('click', () => {
     const to = game.tiles.indexOf(null);
-    if (navigate(game, action)) commit(to);
+    if (!clock.paused && navigate(game, action)) commit(to);
   });
 }
 
@@ -259,6 +284,7 @@ function renderMoves() {
 
 function render() {
   const text = labels();
+  clock.setLanguage(preferences.language);
   root.lang = preferences.language;
   root.dir = preferences.language === 'ar' ? 'rtl' : 'ltr';
   document.title = text.title + ' · Games Chest';
@@ -293,8 +319,12 @@ function render() {
   renderProgress({
     language: preferences.language, primary: { kind: 'completed', count: stats.wins },
     metrics: () => [[text.wins, stats.wins], [text.losses, stats.losses],
-      [text.solvedVariants, stats.count],
-      ...variants.filter(id => stats.best[id]).map(id => [text[id] + ' · ' + text.best, stats.best[id]])],
+      [text.solvedVariants, stats.count + ' / ' + variants.length],
+      ...variants.filter(id => stats.best[id]).flatMap(id => {
+        const rows = [[text[id] + ' · ' + text.best, stats.best[id]]];
+        if (stats.fastest[id] != null) rows.push([text[id] + ' · ' + text.fastest, formatGameTime(stats.fastest[id])]);
+        return rows;
+      })],
     rewards: { total: scenicIds.length, unlocked: progress.unlocked.length,
       next: next && { name: next.label, ...next.reward, detail: next.reward.description } },
   });

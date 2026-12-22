@@ -4,6 +4,7 @@ import { validId } from './session.js';
 export function validResults(results) {
   return results && typeof results === 'object' && !Array.isArray(results) &&
     Object.entries(results).every(([id, entry]) => validId(id) && variants.includes(entry?.variant)
+      && (!Object.hasOwn(entry, 'ms') || (entry.moves !== null && Number.isSafeInteger(entry.ms) && entry.ms >= 0))
       && (entry.moves === null || (Number.isSafeInteger(entry.moves) && entry.moves > 0)));
 }
 
@@ -14,11 +15,12 @@ export function mergeProgress(local, incoming) {
 
 export function updateRewards(progress) {
   const results = Object.values(progress.results);
-  const best = {};
+  const best = {}, fastest = {};
   let wins = 0;
-  for (const { variant, moves } of results) {
+  for (const { variant, moves, ms } of results) {
     if (moves === null) continue;
     wins++;
+    if (ms != null) fastest[variant] = Math.min(fastest[variant] ?? Infinity, ms);
     best[variant] = Math.min(best[variant] ?? Infinity, moves);
   }
   const count = Object.keys(best).length;
@@ -30,5 +32,5 @@ export function updateRewards(progress) {
   };
   progress.unlocked = Object.keys(rewards).filter(id =>
     progress.unlocked.includes(id) || rewards[id].count >= rewards[id].goal);
-  return { wins, losses: results.length - wins, best, count, rewards };
+  return { wins, losses: results.length - wins, best, fastest, count, rewards };
 }

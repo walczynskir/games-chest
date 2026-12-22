@@ -35,6 +35,7 @@
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-victory.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/history-panel.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/game-prompt.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/game-clock.css">
   <link rel="stylesheet" href="game.css">
 
   <script defer src="vendor/games-chest-ui/shared-victory.js"></script>
@@ -119,6 +120,7 @@
             <h2 id="variant"></h2>
             <div class="stat"><span data-copy="moves"></span> <b id="count"></b></div>
             <div class="stat"><span data-copy="correct"></span> <bdi dir="ltr" id="score"></bdi></div>
+            <div id="clock"></div>
           </div>
           <figure>
             <figcaption data-copy="goal"></figcaption>
@@ -159,7 +161,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.1.2</span>
+    <span id="footer-version" translate="no">v0.2.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -183,6 +185,7 @@
     <p data-copy="rules"></p>
     <p data-copy="variantHelp"></p>
     <p data-copy="inputHelp"></p>
+    <p data-copy="clockHelp"></p>
     <p data-copy="undoHelp"></p>
     <p data-copy="resume"></p>
   </dialog>

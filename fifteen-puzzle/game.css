@@ -38,6 +38,7 @@ body {
   gap: 6px;
   font-size: .9em;
 }
+#clock { font-size: .9em; border-top: 1px solid var(--palette-line); padding-top: 3px; }
 .stat b, .stat bdi { font-weight: 750; white-space: nowrap; }
 figure { margin: 0; text-align: center; }
 figcaption { font-size: .9em; font-weight: bold; margin-bottom: 5px; }
@@ -176,3 +177,4 @@ figcaption { font-size: .9em; font-weight: bold; margin-bottom: 5px; }
   [data-gc-page-fullscreen] #variant { font-size: 1em; }
   [data-gc-page-fullscreen] #goal { width: min(100%, calc(32dvh * var(--ratio))); }
 }
+#play[data-gc-clock-paused] ~ #instructions { visibility: hidden; }
