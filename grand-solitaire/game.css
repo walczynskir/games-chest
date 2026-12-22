@@ -1,0 +1,150 @@
+body {
+  margin: 0;
+  background: var(--palette-bg);
+  color: var(--palette-ink);
+  font: 1rem/1.45 system-ui, sans-serif;
+}
+:root[data-large-text] body { font-size: 1.125rem; }
+#help-dialog [data-gc-suit] { display: inline-block; white-space: nowrap; }
+#brand img { flex: none; border-radius: 20%; }
+.gc-game-page { --gc-page-max-width: 1190px; --gc-page-fullscreen-gap: 8px; }
+#board { background: var(--palette-paper); }
+[data-scenic-reward] #board { background: color-mix(in srgb, var(--palette-paper) 72%, transparent); }
+#log, #log-sort { max-width: 24em; margin: auto; }
+#log-sort:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+#log-order { min-height: 44px; font: inherit; background: var(--palette-paper); color: var(--palette-ink); }
+#log { padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+#log li { padding: .5em; border-bottom: 1px solid var(--palette-line); }
+#log [aria-current] { background: var(--palette-wash); font-weight: bold; }
+
+.gc-game-page:not([data-gc-page-fullscreen]) #board {
+  height: clamp(440px, 51vw, 630px);
+}
+#felt {
+  --felt-inset: clamp(7px, 1.6vmin, 16px);
+  --gap: clamp(3px, .7cqw, 9px);
+  --gc-slot-ink: var(--guide-ink, var(--palette-ink));
+  border: 1px solid var(--palette-line);
+  box-shadow: inset 0 2px 9px #0002;
+  gap: var(--gap);
+}
+.gc-solitaire-panel__felt {
+  grid-template: min(31%, 14cqw) minmax(0, 1fr) / repeat(12, minmax(0, 1fr));
+}
+:is([data-theme="classic"],[data-theme="navy"],[data-scenic-reward]) #felt { --guide-ink: white; }
+#table { display: contents; }
+#columns, #bases, #supply {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  gap: var(--gap);
+  direction: ltr;
+}
+#columns {
+  grid-area: 2 / 1 / 3 / -1;
+  grid-template: minmax(0, 1fr) / repeat(12, minmax(0, 1fr));
+  border-top: 1px solid #ffffff55;
+  padding-top: var(--gap);
+}
+#bases {
+  grid-area: 1 / 1 / 2 / 9;
+  grid-template: minmax(0, 1fr) / repeat(8, minmax(0, 1fr));
+}
+:where(#supply) { grid-area: 1 / 11 / 2 / -1; }
+#supply {
+  grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+#pass { white-space: nowrap; }
+.grand-solitaire-preview { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2%; padding: 7% 5%; }
+.grand-solitaire-preview .gc-solitaire-pile { min-height: 100%; }
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(495px, 142vw, 800px); }
+}
+/* Keep all twelve columns in reading order. Both foundations of a suit
+   line up vertically on narrow screens. */
+@container gc-solitaire-play (aspect-ratio < 1.09) {
+  #felt {
+    grid-template: min(32%, 49cqw) minmax(0, 1fr) / repeat(6, minmax(0, 1fr));
+    row-gap: calc(2 * var(--gap));
+  }
+  #bases {
+    grid-column: 1 / 5;
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+  }
+  #supply { grid-column: 5 / 7; height: 50%; align-self: center; }
+  #columns {
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
+    row-gap: calc(3 * var(--gap));
+    padding-top: calc(2 * var(--gap));
+  }
+}
+/* In short landscape the panel moves the stock rail to the preferred side. */
+@media (orientation: landscape) and (max-height: 560px) {
+  body[data-gc-page-orientation="landscape"] {
+    .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(310px, 54vw, 410px); }
+    #felt { --felt-inset: 6px; --gap: 3px; }
+    #table {
+      display: grid;
+      min-height: 0;
+      min-width: 0;
+      grid-template: min(34%, 12cqw) minmax(0, 1fr) / minmax(0, 1fr);
+      gap: var(--gap);
+    }
+    #bases {
+      grid-area: 1 / 1;
+      grid-template: minmax(0, 1fr) / repeat(8, minmax(0, 1fr));
+      width: 72%;
+      justify-self: center;
+    }
+    #columns {
+      grid-area: 2 / 1;
+      grid-template: minmax(0, 1fr) / repeat(12, minmax(0, 1fr));
+      padding-top: var(--gap);
+    }
+    :where(#supply) { grid-area: auto; }
+    #supply {
+      height: auto;
+      align-self: stretch;
+      width: min(10cqw, 30cqh);
+      grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr);
+    }
+  }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  [data-gc-page-fullscreen] #instructions { min-block-size: 0; margin: 3px 0 0; }
+}
+/* On the shortest phones keep the full height for the exposed ranks. */
+@media (orientation: landscape) and (max-height: 340px) {
+  body[data-gc-page-orientation="landscape"] [data-gc-page-fullscreen] {
+    #table { grid-template: minmax(0, 1fr) / 26% minmax(0, 1fr); gap: 5px; }
+    #bases {
+      width: 100%;
+      grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+      align-self: center;
+      height: min(100%, 20cqw);
+    }
+    #columns { grid-area: 1 / 2; border: 0; padding: 0; gap: 2px; }
+  }
+}
+
+#column-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+  justify-items: center;
+  gap: 8px;
+}
+#column-cards .gc-playing-card {
+  width: min(100%, 96px);
+  aspect-ratio: 1 / 1.48;
+}
+#columns [aria-haspopup="dialog"] { cursor: zoom-in; }
+/* A long column can have up to seventeen cards. Keep its playable end large
+   enough to pick up, with all the other edges available for inspection. */
+#columns .gc-solitaire-slot {
+  --gc-slot-size: min(100cqw, 100cqh / 1.48,
+    max(29px, 100cqh / (1.48 + .23 * var(--gc-units))));
+}

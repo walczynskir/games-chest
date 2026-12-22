@@ -235,5 +235,25 @@
     "pl": "Demon",
     "en": "Demon",
     "icon": "demon-icon.png"
+  },
+  {
+    "id": "grand-solitaire",
+    "url": "https://games-chest.com/grand-solitaire/",
+    "pl": "Pasjans Wielki",
+    "en": "Grand Solitaire",
+    "de": "Große Patience",
+    "es": "Gran Solitario",
+    "fr": "Grande Patience",
+    "it": "Grande Solitario",
+    "uk": "Великий пасьянс",
+    "ar": "السوليتير الكبير",
+    "hi": "ग्रैंड सॉलिटेयर",
+    "zh-Hans": "大接龙",
+    "icon": "grand-solitaire-icon.png",
+    "categories": [
+      "cards",
+      "solitaire"
+    ],
+    "playMode": "solo"
   }
 ]

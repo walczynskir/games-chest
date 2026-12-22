@@ -1,3 +1,7 @@
+## 1.13.0
+
+- Dodano Pasjans Wielki do kategorii „Pasjanse” i „Karciane”. Gra z dwóch talii pozwala powiększyć dowolną kolumnę z nakładającymi się kartami.
+
 ## 1.12.1
 
 - Kafelek Demona i menu „Inne gry” prowadzą do demon.games-chest.com.
