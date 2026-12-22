@@ -142,9 +142,8 @@ body {
   aspect-ratio: 1 / 1.48;
 }
 #columns [aria-haspopup="dialog"] { cursor: zoom-in; }
-/* A long column can have up to seventeen cards. Keep its playable end large
-   enough to pick up, with all the other edges available for inspection. */
+/* Size every column for the initial five cards (1.48 + 4 × .23).
+   solitaire-layout adjusts the overlap for the actual number of cards. */
 #columns .gc-solitaire-slot {
-  --gc-slot-size: min(100cqw, 100cqh / 1.48,
-    max(29px, 100cqh / (1.48 + .23 * var(--gc-units))));
+  --gc-slot-size: min(100cqw, 100cqh / 2.4);
 }
