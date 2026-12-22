@@ -1,3 +1,7 @@
+## 1.14.2
+
+- Piętnastkę 1.0.0 w katalogu i w menu „Inne gry” oznacza ikona Koral. Pod poprzednim adresem gry pozostaje dostęp do zapisu z tym samym wydaniem.
+
 ## 1.14.0
 
 - W kategorii „Planszowe i logiczne” pojawiła się Piętnastka z siedmioma układami, w tym wariantem niemieckim i Piotrusiem Panem.
