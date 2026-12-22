@@ -9,7 +9,7 @@ import { migrateSave } from './migration.js';
 import { boards, variants, solved } from './engine.js';
 import { newMatch, restore, act, navigate, snapshot } from './session.js';
 import { mergeProgress, updateRewards, validResults } from './progress.js';
-import { paint, bindMoves, bindTrial, settleTile } from './view.js';
+import { paint, bindMoves, settleTile } from './view.js';
 import { defaultResistance, resistanceLevels, validResistance, tightness } from './resistance.js';
 
 const storageKey = 'fifteen-puzzle';
@@ -120,7 +120,6 @@ const resistanceLabel = document.createElement('span');
 resistanceLabel.className = 'setting-caption';
 const resistanceTiming = document.createElement('small');
 resistanceTiming.className = 'setting-timing';
-bindTrial(byId('trial'), resistance);
 slider.input.addEventListener('input', () => {
   preferences.resistance = slider.value;
   updateTileFit();

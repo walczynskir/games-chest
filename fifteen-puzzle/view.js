@@ -130,12 +130,3 @@ export function bindMoves(host, resistance, play) {
     if (event.key === 'Escape') cancel();
   });
 }
-
-export function bindTrial(host, resistance) {
-  const cell = host.querySelector('button');
-  const gap = host.querySelector('.space');
-  bindMoves(host, resistance, (_index, _keyboard, fraction = 0) => {
-    host.toggleAttribute('data-end');
-    settleTile(cell, gap.offsetLeft - cell.offsetLeft, 0, 1 - fraction, resistance());
-  });
-}
