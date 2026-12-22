@@ -7,7 +7,7 @@ import { copy, languages } from './strings.js';
 import { boards, variants, solved } from './engine.js';
 import { newMatch, restore, act, navigate, snapshot } from './session.js';
 import { mergeProgress, updateRewards, validResults } from './progress.js';
-import { paint, bindMoves } from './view.js';
+import { paint, bindMoves, settleTile } from './view.js';
 
 const storageKey = 'fifteen-puzzle';
 const byId = id => document.getElementById(id);
@@ -207,12 +207,7 @@ function commit(to, keyboard = false, fraction = 0) {
   else draw();
   const cell = puzzle.querySelector('[data-index="' + to + '"]');
   const space = puzzle.querySelector('.space');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && fraction < 1) {
-    const x = (space.offsetLeft - cell.offsetLeft) * (1-fraction);
-    const y = (space.offsetTop - cell.offsetTop) * (1-fraction);
-    cell.animate([{ transform: 'translate(' + x + 'px,' + y + 'px)' }, { transform: 'none' }],
-      { duration: 145 * (1-fraction), easing: 'ease-out' });
-  }
+  settleTile(cell, space.offsetLeft - cell.offsetLeft, space.offsetTop - cell.offsetTop, 1 - fraction);
   if (keyboard) (won ? byId('new-game') : cell).focus({ preventScroll: true });
   if (won) GameVictory(true, labels().win, puzzle);
 }
@@ -298,7 +293,7 @@ function render() {
   renderProgress({
     language: preferences.language, primary: { kind: 'completed', count: stats.wins },
     metrics: () => [[text.wins, stats.wins], [text.losses, stats.losses],
-      [text.solvedVariants, stats.count + ' / ' + variants.length],
+      [text.solvedVariants, stats.count],
       ...variants.filter(id => stats.best[id]).map(id => [text[id] + ' · ' + text.best, stats.best[id]])],
     rewards: { total: scenicIds.length, unlocked: progress.unlocked.length,
       next: next && { name: next.label, ...next.reward, detail: next.reward.description } },

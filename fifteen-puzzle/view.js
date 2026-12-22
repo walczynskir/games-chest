@@ -47,19 +47,35 @@ export function paint(host, variant, tiles = boards[variant].goal, text) {
   host.replaceChildren(...cells);
 }
 
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const translate = (dx, dy, fraction) => 'translate(' + dx*fraction + 'px,' + dy*fraction + 'px)';
+
+// One soft rebound, smaller than the gap between adjacent tiles.
+export function settleTile(cell, dx, dy, fraction) {
+  if (reducedMotion.matches || fraction <= 0) return;
+  cell.animate([{ transform: translate(dx, dy, fraction) }, { transform: 'none' }], {
+    duration: 110 + 130 * Math.sqrt(fraction),
+    easing: 'cubic-bezier(.27, .08, .23, 1.18)',
+  });
+}
+
 export function bindMoves(host, play) {
   let drag;
   const cancel = () => {
-    if (drag) drag.cell.style.removeProperty('transform');
+    if (!drag) return;
+    const { cell, dx, dy, fraction } = drag;
     drag = null;
+    cell.style.removeProperty('transform');
+    settleTile(cell, dx, dy, fraction);
   };
   host.addEventListener('pointerdown', event => {
     const cell = event.target.closest('button:enabled');
-    if (!cell || !event.isPrimary || event.button !== 0) return;
+    if (!cell || drag || !event.isPrimary || event.button !== 0) return;
+    for (const animation of cell.getAnimations()) animation.cancel();
     const dest = host.querySelector('.space');
     const dx = dest.offsetLeft - cell.offsetLeft;
     const dy = dest.offsetTop - cell.offsetTop;
-    drag = { cell, dx, dy, x: event.clientX, y: event.clientY, id: event.pointerId };
+    drag = { cell, dx, dy, x: event.clientX, y: event.clientY, id: event.pointerId, fraction: 0 };
     cell.setPointerCapture(event.pointerId);
   });
   host.addEventListener('pointermove', event => {
@@ -67,14 +83,19 @@ export function bindMoves(host, play) {
     const { cell, dx, dy, x, y } = drag;
     const a = event.clientX - x, b = event.clientY - y;
     if (Math.hypot(a,b) > 8) drag.moved = true;
-    drag.fraction = Math.min(1, Math.max(0, (a*dx + b*dy) / (dx*dx + dy*dy)));
-    cell.style.transform = 'translate(' + dx*drag.fraction + 'px,' + dy*drag.fraction + 'px)';
+    // Measure intent before applying resistance, so the release threshold stays the same.
+    const travel = Math.max(0, (a*dx + b*dy) / (dx*dx + dy*dy));
+    drag.accepted = travel >= .35;
+    drag.fraction = Math.min(1, reducedMotion.matches ? travel : .9 * travel / (1 + .1 * travel));
+    cell.style.transform = translate(dx, dy, drag.fraction);
   });
   host.addEventListener('pointerup', event => {
     if (event.pointerId !== drag?.id) return;
-    const { cell, moved, fraction } = drag;
-    cancel();
-    if (!moved || fraction >= .35) play(Number(cell.dataset.index), false, fraction || 0);
+    if (drag.moved && !drag.accepted) return cancel();
+    const { cell, fraction } = drag;
+    drag = null;
+    cell.style.removeProperty('transform');
+    play(Number(cell.dataset.index), false, fraction);
   });
   host.addEventListener('lostpointercapture', cancel);
   host.addEventListener('pointercancel', cancel);
