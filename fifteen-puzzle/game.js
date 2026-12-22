@@ -9,7 +9,7 @@ import { boards, variants, solved } from './engine.js';
 import { newMatch, restore, act, navigate, snapshot } from './session.js';
 import { mergeProgress, updateRewards, validResults } from './progress.js';
 import { paint, bindMoves, bindTrial, settleTile } from './view.js';
-import { defaultResistance, maxResistance, validResistance, tightness } from './resistance.js';
+import { defaultResistance, resistanceLevels, validResistance, tightness } from './resistance.js';
 
 const storageKey = 'fifteen-puzzle';
 const byId = id => document.getElementById(id);
@@ -118,7 +118,6 @@ const resistanceLabel = document.createElement('span');
 resistanceLabel.className = 'setting-caption';
 const resistanceTiming = document.createElement('small');
 resistanceTiming.className = 'setting-timing';
-const resistanceLevels = Array.from({ length: maxResistance + 1 }, (_, value) => ({ value, label: value + ' / ' + maxResistance }));
 bindTrial(byId('trial'), resistance);
 slider.input.addEventListener('input', () => {
   preferences.resistance = slider.value;
@@ -357,7 +356,7 @@ function render() {
   resistanceLabel.replaceChildren(text.resistance + ' ', resistanceTiming);
   slider.set({
     label: resistanceLabel, value: resistance(), helpLabel: text.aboutOption, help: text.resistanceHelp,
-    levels: resistanceLevels,
+    levels: resistanceLevels(preferences.language),
   });
   byId('resistance-value').dir = 'ltr';
   showSaveResult();
