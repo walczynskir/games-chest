@@ -1,3 +1,7 @@
+## 1.14.0
+
+- W kategorii „Planszowe i logiczne” pojawiła się Piętnastka z siedmioma układami, w tym wariantem niemieckim i Piotrusiem Panem.
+
 ## 1.13.0
 
 - Dodano Pasjans Wielki do kategorii „Pasjanse” i „Karciane”. Gra z dwóch talii pozwala powiększyć dowolną kolumnę z nakładającymi się kartami.

@@ -255,5 +255,24 @@
       "solitaire"
     ],
     "playMode": "solo"
+  },
+  {
+    "id": "fifteen-puzzle",
+    "url": "https://games-chest.com/fifteen-puzzle/",
+    "pl": "Piętnastka",
+    "en": "15 Puzzle",
+    "de": "15-Puzzle",
+    "es": "Juego del 15",
+    "fr": "Taquin",
+    "it": "Gioco del 15",
+    "uk": "П’ятнашки",
+    "ar": "لغز 15",
+    "hi": "पहेली 15",
+    "zh-Hans": "十五拼图",
+    "icon": "fifteen-puzzle-icon.png",
+    "categories": [
+      "board"
+    ],
+    "playMode": "solo"
   }
 ]

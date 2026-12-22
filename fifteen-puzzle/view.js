@@ -1,0 +1,87 @@
+import { boards, neighbors, solved } from './engine.js';
+
+function lines({ edges, points }) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '-.5 -.5 3 3');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const [a,b] of edges) {
+    const line = document.createElementNS(svg.namespaceURI, 'line');
+    for (const [n,i] of [a,b].entries()) {
+      line.setAttribute('x' + (n+1), points[i][0]);
+      line.setAttribute('y' + (n+1), points[i][1]);
+    }
+    svg.append(line);
+  }
+  return svg;
+}
+
+export function paint(host, variant, tiles = boards[variant].goal, text) {
+  const board = boards[variant];
+  const { points, width, height, goal } = board;
+  host.classList.add('tray');
+  host.dataset.shape = variant;
+  host.style.setProperty('--cols', width);
+  host.style.setProperty('--rows', height);
+  host.dir = 'ltr';
+  const space = tiles.indexOf(null);
+  const legal = text && !solved(variant, tiles) ? neighbors(variant, space) : [];
+  const cells = points.map(([x,y], i) => {
+    const cell = document.createElement(text ? 'button' : 'span');
+    cell.className = 'cell';
+    cell.style.setProperty('--x', x);
+    cell.style.setProperty('--y', y);
+    cell.textContent = tiles[i];
+    if (i === space) cell.classList.add('space');
+    if (text) {
+      cell.type = 'button';
+      cell.disabled = !legal.includes(i);
+      cell.dataset.index = i;
+      const correct = i !== space && tiles[i] === goal[i];
+      cell.classList.toggle('correct', correct);
+      cell.setAttribute('aria-label', i === space ? text.empty :
+        text.piece + ' ' + tiles[i] + (correct ? ' · ' + text.correct : ''));
+    }
+    return cell;
+  });
+  if (variant === 'peter') cells.unshift(lines(board));
+  host.replaceChildren(...cells);
+}
+
+export function bindMoves(host, play) {
+  let drag;
+  const cancel = () => {
+    if (drag) drag.cell.style.removeProperty('transform');
+    drag = null;
+  };
+  host.addEventListener('pointerdown', event => {
+    const cell = event.target.closest('button:enabled');
+    if (!cell || !event.isPrimary || event.button !== 0) return;
+    const dest = host.querySelector('.space');
+    const dx = dest.offsetLeft - cell.offsetLeft;
+    const dy = dest.offsetTop - cell.offsetTop;
+    drag = { cell, dx, dy, x: event.clientX, y: event.clientY, id: event.pointerId };
+    cell.setPointerCapture(event.pointerId);
+  });
+  host.addEventListener('pointermove', event => {
+    if (event.pointerId !== drag?.id) return;
+    const { cell, dx, dy, x, y } = drag;
+    const a = event.clientX - x, b = event.clientY - y;
+    if (Math.hypot(a,b) > 8) drag.moved = true;
+    drag.fraction = Math.min(1, Math.max(0, (a*dx + b*dy) / (dx*dx + dy*dy)));
+    cell.style.transform = 'translate(' + dx*drag.fraction + 'px,' + dy*drag.fraction + 'px)';
+  });
+  host.addEventListener('pointerup', event => {
+    if (event.pointerId !== drag?.id) return;
+    const { cell, moved, fraction } = drag;
+    cancel();
+    if (!moved || fraction >= .35) play(Number(cell.dataset.index), false, fraction || 0);
+  });
+  host.addEventListener('lostpointercapture', cancel);
+  host.addEventListener('pointercancel', cancel);
+  host.addEventListener('click', event => {
+    if (event.detail === 0 && event.target.matches('button:enabled')) play(Number(event.target.dataset.index), true);
+  });
+  host.addEventListener('keydown', event => {
+    if (event.key === 'Escape') cancel();
+  });
+}
