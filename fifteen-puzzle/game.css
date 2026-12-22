@@ -104,11 +104,13 @@ figcaption { font-size: .9em; font-weight: bold; margin-bottom: 5px; }
 }
 .cell.space { background: transparent; }
 .cell:enabled { touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.cell:enabled:active { z-index: 1; cursor: grabbing; }
-.cell:enabled:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
-@media (hover: hover) {
-  #puzzle .cell:enabled:hover { background-color: var(--palette-primary-bg); color: var(--palette-primary-ink); }
+#puzzle .cell:enabled:active {
+  z-index: 1;
+  cursor: grabbing;
+  background-color: var(--palette-primary-bg);
+  color: var(--palette-primary-ink);
 }
+.cell:enabled:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 [data-large-text] #puzzle .cell { font-size: calc(.53 * var(--unit)); }
 [data-shape=peter] .cell { --gap: calc(.134 * var(--unit)); border-radius: 50%; }
 [data-shape=peter] .space { background: var(--palette-panel); border: max(1px, .7cqw) dashed var(--palette-paper); }
