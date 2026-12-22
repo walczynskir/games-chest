@@ -9,7 +9,7 @@ import { migrateSave } from './migration.js';
 import { boards, variants, solved } from './engine.js';
 import { newMatch, restore, act, navigate, snapshot } from './session.js';
 import { mergeProgress, updateRewards, validResults } from './progress.js';
-import { paint, bindMoves, settleTile } from './view.js';
+import { paint, pieceLabel, bindMoves, settleTile } from './view.js';
 import { defaultResistance, resistanceLevels, validResistance, tightness } from './resistance.js';
 
 const storageKey = 'fifteen-puzzle';
@@ -130,6 +130,7 @@ const settings = mountSettingsDialog(byId('settings'), {
   opener: byId('settings-button'),
   sharedWindow: true,
   restoreFocus: () => GamesChestToolbar.focus(byId('settings-button')),
+  onOpen() { settings.backup.status.textContent = ''; },
   backupScope: language => copy[language].backupHint,
   undoRedo: { read: () => preferences.undo, write: undo => changePreferences({ undo }),
     description: language => copy[language].undoHelp },
@@ -293,7 +294,7 @@ function renderMoves() {
       (x === u ? '↓' : x < u ? '↘' : '↙') : (x === u ? '↑' : x < u ? '↗' : '↖');
     const row = document.createElement('li');
     row.dataset.gcHistoryAnchor = i;
-    row.textContent = (i + 1) + '. ' + labels().piece + ' ' + tile + ' ' + arrow;
+    row.textContent = (i + 1) + '. ' + pieceLabel(labels(), game.variant, tile) + ' ' + arrow;
     if (descending) log.prepend(row);
     else log.append(row);
   }
@@ -307,6 +308,7 @@ function showSaveResult() {
 
 function render() {
   const text = labels();
+  if (root.lang !== preferences.language) GameVictory(false);
   clock.setLanguage(preferences.language);
   root.lang = preferences.language;
   root.dir = preferences.language === 'ar' ? 'rtl' : 'ltr';
@@ -383,6 +385,7 @@ bindGamePageFullscreen(page, {
 
 const { exportButton, importButton, file, status } = settings.backup;
 exportButton.addEventListener('click', () => {
+  status.textContent = '';
   try {
     const backup = GamesChestBackup.stringify(preferences, progress, schema);
     const url = URL.createObjectURL(new Blob([backup], { type: 'application/json' }));
@@ -391,7 +394,7 @@ exportButton.addEventListener('click', () => {
     link.download = 'fifteen-puzzle.json';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  } catch { status.textContent = labels().saveError; }
+  } catch { status.textContent = labels().exportError; }
 });
 let imported;
 const confirmRestore = GamesChestDialogWindow.mountConfirmation(byId('restore'), {
@@ -406,6 +409,7 @@ importButton.addEventListener('click', () => file.click());
 file.addEventListener('change', async () => {
   const source = file.files[0];
   if (!source) return;
+  status.textContent = '';
   try {
     if (source.size > GamesChestBackup.maxBytes) throw Error();
     const content = await source.text();
@@ -413,7 +417,7 @@ file.addEventListener('change', async () => {
     imported = GamesChestBackup.parse(content, legacy ? { ...schema, options: legacyOptions } : schema);
     if (![...standardIds, ...imported.progress.unlocked].includes(imported.preferences.theme)) throw Error();
     byId('backup-preview').textContent = labels().backupPreview.replace('{count}', Object.keys(imported.progress.results).length);
-    confirmRestore({ opener: importButton, heading: labels().backupImport, closeLabel: labels().close });
+    confirmRestore({ opener: importButton, heading: importButton.textContent, closeLabel: labels().close });
   } catch (error) {
     status.textContent = labels()[({ game: 'backupGame', version: 'backupVersion' })[error.code] ?? 'backupError'];
   } finally { file.value = ''; }

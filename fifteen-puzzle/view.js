@@ -16,6 +16,10 @@ function lines({ edges, points }) {
   return svg;
 }
 
+export function pieceLabel(text, variant, number) {
+  return (variant === 'peter' ? text.pawn : text.piece) + ' ' + number;
+}
+
 export function paint(host, variant, tiles = boards[variant].goal, text) {
   const board = boards[variant];
   const { points, width, height, goal } = board;
@@ -40,7 +44,7 @@ export function paint(host, variant, tiles = boards[variant].goal, text) {
       const correct = i !== space && tiles[i] === goal[i];
       cell.classList.toggle('correct', correct);
       cell.setAttribute('aria-label', i === space ? text.empty :
-        text.piece + ' ' + tiles[i] + (correct ? ' · ' + text.correct : ''));
+        pieceLabel(text, variant, tiles[i]) + (correct ? ' · ' + text.correct : ''));
     }
     return cell;
   });

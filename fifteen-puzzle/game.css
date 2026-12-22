@@ -10,8 +10,8 @@ body {
 #board { background: var(--palette-paper); }
 [data-scenic-reward] #board { background: color-mix(in srgb, var(--palette-paper) 72%, transparent); }
 #log, #log-sort { max-width: 24em; margin: auto; }
-#log-sort:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
-#log-order { min-height: 44px; font: inherit; background: var(--palette-paper); color: var(--palette-ink); }
+#log-sort:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
+#log-order { max-width: 100%; min-height: 44px; font: inherit; background: var(--palette-paper); color: var(--palette-ink); }
 #log { padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
 #log li { padding: .5em; border-bottom: 1px solid var(--palette-line); }
 #log [aria-current] { background: var(--palette-wash); font-weight: bold; }
@@ -184,7 +184,8 @@ figcaption { font-size: .9em; font-weight: bold; margin-bottom: 5px; }
   [data-gc-page-fullscreen] #play { grid-row: 1 / 3; }
   [data-gc-page-fullscreen] #instructions { grid-column: 2; margin: 0; }
   [data-gc-page-fullscreen] #summary { gap: 6px; grid-template-columns: minmax(0,1fr) 43%; align-items: center; font-size: .82em; }
-  [data-gc-page-fullscreen] #variant { font-size: 1em; }
+  [data-gc-page-fullscreen] #variant { font-size: 1em; margin-bottom: .2em; }
+  [data-gc-page-fullscreen] .stat { padding-block: .15em; line-height: 1.2; }
   [data-gc-page-fullscreen] #goal { width: min(100%, calc(32dvh * var(--ratio))); }
 }
 #play[data-gc-clock-paused] ~ #instructions { visibility: hidden; }
