@@ -1,3 +1,7 @@
+## 1.14.3
+
+- Pasjans Wielki 0.1.6 korzysta z lokalnych nazw gier w katalogu offline.
+
 ## 1.14.2
 
 - Piętnastkę 1.0.0 w katalogu i w menu „Inne gry” oznacza ikona Koral. Pod poprzednim adresem gry pozostaje dostęp do zapisu z tym samym wydaniem.
