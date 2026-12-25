@@ -274,5 +274,25 @@
       "board"
     ],
     "playMode": "solo"
+  },
+  {
+    "id": "monte-carlo",
+    "url": "https://games-chest.com/monte-carlo/",
+    "pl": "Monte Carlo",
+    "en": "Monte Carlo",
+    "de": "Monte Carlo",
+    "es": "Monte Carlo",
+    "fr": "Monte Carlo",
+    "it": "Monte Carlo",
+    "uk": "Монте-Карло",
+    "ar": "مونت كارلو",
+    "hi": "मोंटे कार्लो",
+    "zh-Hans": "蒙特卡洛",
+    "icon": "monte-carlo-icon.png",
+    "categories": [
+      "cards",
+      "solitaire"
+    ],
+    "playMode": "solo"
   }
 ]

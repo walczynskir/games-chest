@@ -1,3 +1,7 @@
+## 1.15.0
+
+- W kategoriach „Karciane” i „Pasjanse” jest dostępny Monte Carlo z wariantem Piątki na dwie talie.
+
 ## 1.14.4
 
 - Kafelek Pasjansa Wielkiego prowadzi do `https://grand.games-chest.com/`. Poprzedni adres pozwala przenieść zapis gry w tej samej przeglądarce.

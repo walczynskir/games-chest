@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="felt" x2=".8" y2="1">
+      <stop stop-color="#147667"/><stop offset="1" stop-color="#083743"/>
+    </linearGradient>
+    <rect id="card" width="79" height="112" rx="10" fill="#fffcf2" stroke="#092e38" stroke-width="4"/>
+    <path id="six" fill-rule="evenodd" d="M56 19Q28 11 22 42C16 82 62 81 60 51Q58 32 34 39Q38 25 54 30ZM40 47A8 8 0 1 1 39.9 47Z"/>
+  </defs>
+  <rect width="192" height="192" rx="38" fill="url(#felt)"/>
+  <rect x="9" y="9" width="174" height="174" rx="31" fill="none" stroke="#ebc885" stroke-width="3"/>
+  <g transform="translate(21 40) rotate(-12 39 56)">
+    <use href="#card"/><use href="#six" fill="#142633"/>
+    <path fill="#142633" d="M40 73C36 80 20 86 26 94Q31 100 39 94L35 103H45L41 94Q51 101 55 93C59 85 45 80 40 73"/>
+  </g>
+  <g transform="translate(92 40) rotate(12 39 56)">
+    <use href="#card"/><use href="#six" fill="#c42843"/>
+    <path fill="#c42843" d="M40 102C10 79 32 69 40 81C48 69 70 79 40 102"/>
+  </g>
+</svg>
