@@ -22,7 +22,14 @@ export function shuffle() {
   return cards;
 }
 
-export function deal(cards) {
+export function rulesFor(options) {
+  return {
+    kingsOnEmpty: options?.kingsOnEmpty === true,
+    unlimitedPasses: options?.unlimitedPasses === true,
+  };
+}
+
+export function deal(cards, rules) {
   const piles = Array.from({ length: WASTE + 1 }, () => []);
   const stock = piles[STOCK] = cards.slice().reverse();
   const kings = new Set();
@@ -41,22 +48,22 @@ export function deal(cards) {
       slot++;
     }
   }
-  return { piles, pass: 1 };
+  return { piles, pass: 1, rules: rulesFor(rules) };
 }
 
-export function accepts({ piles }, from, to) {
+export function accepts({ piles, rules }, from, to) {
   if (!sources.includes(from) || !destinations.includes(to) || from === to) return false;
   const card = piles[from].at(-1);
   if (card === undefined) return false;
   if (bases.includes(to)) return suit(card) === baseSuit(to) && rank(card) === piles[to].length + 1;
   const onto = piles[to].at(-1);
-  if (onto === undefined) return from === WASTE;
+  if (onto === undefined) return from === WASTE || (rules.kingsOnEmpty && rank(card) === 13);
   return suit(card) === suit(onto) && rank(card) + 1 === rank(onto);
 }
 
 export const targets = (game, from) => destinations.filter(to => accepts(game, from, to));
-export const canRecycle = ({ piles, pass }) =>
-  pass < PASSES && !piles[STOCK].length && piles[WASTE].length > 0;
+export const canRecycle = ({ piles, pass, rules }) =>
+  (pass < PASSES || rules.unlimitedPasses) && !piles[STOCK].length && piles[WASTE].length > 0;
 
 export function outcome(game) {
   if (collected(game) === deck.length) return 'won';
@@ -66,8 +73,10 @@ export function outcome(game) {
   // Such shuttles cannot unlock anything on their own.
   for (const from of sources) {
     for (const to of targets(game, from)) {
-      if (from === WASTE || bases.includes(to) ||
-          piles[from].at(-2) % 52 !== piles[to].at(-1) % 52) return null;
+      if (from === WASTE || bases.includes(to)) return null;
+      // Shifting a lone king to another empty column uncovers nothing.
+      if (!piles[to].length && piles[from].length === 1) continue;
+      if (piles[from].at(-2) % 52 !== piles[to].at(-1) % 52) return null;
     }
   }
   return 'lost';

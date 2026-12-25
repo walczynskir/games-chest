@@ -6,6 +6,22 @@ body {
 }
 :root[data-large-text] body { font-size: 1.125rem; }
 #help-dialog [data-gc-suit] { display: inline-block; white-space: nowrap; }
+#new-game-dialog .setting-item label {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  align-items: center;
+  min-block-size: 44px;
+  cursor: pointer;
+}
+#new-game-dialog input[type="checkbox"] {
+  flex: none;
+  margin: 0;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  font: inherit;
+  accent-color: var(--palette-primary-bg);
+}
 #brand img { flex: none; border-radius: 20%; }
 .gc-game-page { --gc-page-max-width: 1190px; --gc-page-fullscreen-gap: 8px; }
 #board { background: var(--palette-paper); }

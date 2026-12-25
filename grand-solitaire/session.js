@@ -1,4 +1,4 @@
-import { deal, move, shuffle, validDeck } from './engine.js';
+import { deal, move, shuffle, validDeck } from './engine.js?v=0.2.0';
 import { createUndoHistory } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.22.0-f903801fd7fa';
 
 export const validId = id => typeof id === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id);
@@ -9,7 +9,7 @@ export function resume(data) {
   const { id, cards, moves, cursor } = data ?? {};
   if (!validId(id) || !validDeck(cards) || !Array.isArray(moves) ||
       !Number.isInteger(cursor) || cursor < 0 || cursor > moves.length) return newMatch();
-  const state = deal(cards);
+  const state = deal(cards, data.rules);
   const history = createUndoHistory(null, Infinity);
   let current;
   for (const [i, step] of moves.entries()) {
@@ -21,12 +21,12 @@ export function resume(data) {
   return { id, cards, moves, cursor, ...(current ?? state), history };
 }
 
-export function newMatch() {
-  return resume({ id: crypto.randomUUID(), cards: shuffle(), moves: [], cursor: 0 });
+export function newMatch(rules) {
+  return resume({ id: crypto.randomUUID(), cards: shuffle(), moves: [], cursor: 0, rules });
 }
 
-export function snapshot({ id, cards, moves, cursor }) {
-  return { id, cards, moves, cursor };
+export function snapshot({ id, cards, moves, cursor, rules }) {
+  return { id, cards, moves, cursor, rules };
 }
 
 export function act(game, from, to) {
@@ -46,7 +46,7 @@ export function navigate(game, action) {
     move(game, from, to);
     return [from, to];
   }
-  Object.assign(game, deal(game.cards));
+  Object.assign(game, deal(game.cards, game.rules));
   for (let i = 0; i < cursor; i++) move(game, ...game.moves[i]);
   return [to, from];
 }

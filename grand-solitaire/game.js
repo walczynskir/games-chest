@@ -1,15 +1,15 @@
 import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.22.0-f903801fd7fa';
 import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.22.0-f903801fd7fa';
 import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.22.0-f903801fd7fa';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.22.0-f903801fd7fa';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.22.0-f903801fd7fa';
 import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.22.0-f903801fd7fa';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.22.0-f903801fd7fa';
-import { copy, languages } from './strings.js';
+import { copy, languages } from './strings.js?v=0.2.0';
 import {
   suits, suit, rank, columns, bases, STOCK, WASTE, PASSES, baseSuit, canRecycle,
-  deal, move, accepts, targets, collected, outcome,
-} from './engine.js';
-import { newMatch, resume, act, navigate, snapshot, validId } from './session.js?v=0.1.5';
+  deal, move, accepts, targets, collected, outcome, rulesFor,
+} from './engine.js?v=0.2.0';
+import { newMatch, resume, act, navigate, snapshot, validId } from './session.js?v=0.2.0';
 import { mergeProgress, updateRewards } from './progress.js';
 
 const storageKey = 'grand-solitaire';
@@ -23,7 +23,11 @@ const { standardIds, scenicIds } = gallery.catalogue;
 const themeIds = [...standardIds, ...scenicIds];
 const schema = {
   game: storageKey, languages,
-  options: { undo: value => typeof value === 'boolean' },
+  options: {
+    undo: value => typeof value === 'boolean',
+    rules: value => typeof value?.kingsOnEmpty === 'boolean' &&
+      typeof value.unlimitedPasses === 'boolean' && Object.keys(value).length === 2,
+  },
   validProgress: data => data && typeof data.results === 'object' && data.results &&
     !Array.isArray(data.results) && Object.entries(data.results).every(([id, value]) =>
       validId(id) && ['won', 'lost', 'interrupted'].includes(value)) &&
@@ -44,6 +48,7 @@ let preferences = {
   theme: [...standardIds, ...progress.unlocked].includes(previous.theme) ? previous.theme : 'classic',
   large: previous.large === true, contrast: previous.contrast === true,
   undo: previous.undo === true,
+  rules: rulesFor(previous.rules),
 };
 let game = resume(saved.match);
 let stats = updateRewards(progress);
@@ -193,7 +198,11 @@ function draw() {
   const recycle = canRecycle(game);
   byId('score').textContent = count + ' / 104';
   byId('meter').value = count;
-  byId('pass').textContent = text.stock + ' ' + game.pass + '/' + PASSES;
+  const limit = game.rules.unlimitedPasses ? '∞' : PASSES;
+  const counter = document.createElement('bdi');
+  counter.dir = 'ltr';
+  counter.textContent = game.pass + '/' + limit;
+  byId('pass').replaceChildren(text.stock + ' ', counter);
   const prompt = selected != null ? (possible.length ? 'land' : 'blocked') :
     piles[STOCK].length ? 'choose' : recycle ? 'again' : 'chooseCard';
   byId('instructions').textContent = text[result === 'won' ? 'win' : result === 'lost' ? 'noJumps' : prompt];
@@ -255,11 +264,25 @@ const updateTheme = gallery.mountTrigger(byId('theme'), {
 
 const reset = byId('new-game-dialog');
 const openReset = GamesChestNewGameDialog.mount(reset, { sharedWindow: true });
+const kings = byId('kings-on-empty');
+const unlimited = byId('unlimited-passes');
+bindSettingsInfo(reset);
+function chooseRules(opener) {
+  kings.checked = preferences.rules.kingsOnEmpty;
+  unlimited.checked = preferences.rules.unlimitedPasses;
+  byId('reset-warning').hidden = !pending();
+  openReset({ opener });
+}
 const updateNewGame = GamesChestNewGame.mount(byId('new-game-controls'), {
-  startId: 'new-game', dialog: reset,
-  onStart: opener => pending() ? openReset({ opener }) : restart(),
+  startId: 'new-game', optionsId: 'new-game-options', dialog: reset,
+  onOptions: chooseRules,
+  onStart: opener => pending() ? chooseRules(opener) : restart(),
 });
-reset.addEventListener('close', () => { if (reset.returnValue === 'restart') restart(); });
+reset.addEventListener('close', () => {
+  if (reset.returnValue === 'restart') {
+    restart({ kingsOnEmpty: kings.checked, unlimitedPasses: unlimited.checked });
+  }
+});
 const refreshToolbar = GamesChestToolbar.mount(toolbar);
 
 const defeat = byId('defeat');
@@ -275,9 +298,11 @@ byId('play-again').addEventListener('click', () => {
   restart();
 });
 
-function restart() {
+function restart(rules = preferences.rules) {
+  const next = newMatch(rules);
   recordResult('interrupted');
-  game = newMatch();
+  game = next;
+  preferences.rules = rules;
   drawer.reset();
   commit();
   showDeal();
@@ -350,7 +375,7 @@ function renderMoves() {
   byId('empty-log').hidden = game.cursor > 0;
   byId('log-sort').hidden = game.cursor < 2;
   log.replaceChildren();
-  const replay = deal(game.cards);
+  const replay = deal(game.cards, game.rules);
   const names = game.moves.slice(0, game.cursor).map(([from, to]) => {
     const pile = replay.piles[from];
     const name = from === STOCK ? (pile.length ? labels().draw + ' · ' + card(pile.at(-1)).label : labels().recycle)
@@ -385,6 +410,10 @@ function renderHelpText(element, text) {
   }));
 }
 
+function introduction(text) {
+  return text.rules + ' ' + (game.rules.unlimitedPasses ? text.unlimitedHelp : text.fourPasses);
+}
+
 function render() {
   const text = labels();
   root.lang = preferences.language;
@@ -409,8 +438,14 @@ function render() {
   byId('supply').setAttribute('aria-label', text.stock + ' · ' + text.waste);
   byId('bases').setAttribute('aria-label', text.bases);
   toolbar.setAttribute('aria-label', text.title);
+  const help = {
+    rules: introduction(text),
+    playHelp: text.playHelp + ' ' + (game.rules.kingsOnEmpty ? text.kingsHelp : text.wasteOnly),
+    stockHelp: game.rules.unlimitedPasses ? text.stockHelp : text.stockHelp + ' ' + text.lastPass,
+  };
   for (const element of document.querySelectorAll('[data-copy]')) {
-    const value = text[element.dataset.copy];
+    const key = element.dataset.copy;
+    const value = help[key] ?? text[key];
     if (element.closest('#help-dialog')) renderHelpText(element, value);
     else element.textContent = value;
   }
@@ -420,7 +455,7 @@ function render() {
   byId('fullscreen').querySelector('[data-gc-toolbar-label]').textContent = fullscreen ? text.exitFullscreen : text.fullscreen;
   updateTheme(gallery.catalogue.name(preferences.theme, preferences.language), text.theme);
   byId('theme').querySelector('.gc-theme-swatch').dataset.gcPalette = preferences.theme;
-  updateNewGame({ label: text.newGame, confirmStart: pending() });
+  updateNewGame({ label: text.newGame, optionsLabel: text.gameOptions, confirmStart: pending() });
   renderHelp({ heading: text.help, closeLabel: text.close });
   const next = themes().find(entry => !entry.available);
   renderProgress({
@@ -481,7 +516,13 @@ file.addEventListener('change', async () => {
   if (!source) return;
   try {
     if (source.size > GamesChestBackup.maxBytes) throw Error();
-    imported = GamesChestBackup.parse(await source.text(), schema);
+    const raw = await source.text();
+    // Older backups only carried the undo preference. Keep the local rule
+    // choices when importing one, and never change the deal being played.
+    const options = JSON.parse(raw)?.configuration?.options;
+    const legacy = options && !Object.hasOwn(options, 'rules');
+    imported = GamesChestBackup.parse(raw, legacy
+      ? { ...schema, options: { undo: schema.options.undo } } : schema);
     if (![...standardIds, ...imported.progress.unlocked].includes(imported.preferences.theme)) throw Error();
     byId('backup-preview').textContent = labels().backupPreview.replace('{count}', Object.keys(imported.progress.results).length);
     confirmRestore({ opener: importButton, heading: labels().backupImport, closeLabel: labels().close });
@@ -496,7 +537,7 @@ GamesChestWelcome.mount({
   game: storageKey,
   destination: byId('settings').querySelector('.settings-body'),
   getTitle: language => (copy[language] ?? copy.en).welcome,
-  getContent: language => copy[language].rules,
+  getContent: language => introduction(copy[language]),
 });
 
 if (saved.match?.id !== game.id) showDeal();
