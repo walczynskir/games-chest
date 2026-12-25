@@ -1,6 +1,8 @@
 export const languages = ['pl', 'en', 'de', 'es', 'fr', 'it', 'uk', 'ar', 'hi', 'zh-Hans']
 
 const text = {
+  showClock: "Pokaż zegar|Show clock|Uhr anzeigen|Mostrar reloj|Afficher le chronomètre|Mostra cronometro|Показувати годинник|إظهار الساعة|घड़ी दिखाएँ|显示计时器",
+  clockHelp: "Zegar rusza przy pierwszym ruchu. Ukrycie zegara nie zatrzymuje czasu. Podczas pauzy zegar pozostaje widoczny.|The clock starts on your first move. It keeps time while hidden and stays visible during a pause.|Die Uhr startet beim ersten Zug. Sie läuft auch ausgeblendet weiter und bleibt in der Pause sichtbar.|El reloj empieza con la primera jugada. Sigue contando aunque lo ocultes y se muestra durante la pausa.|Le chronomètre démarre au premier coup. Il continue à mesurer le temps une fois masqué et reste visible pendant la pause.|Il cronometro parte alla prima mossa. Continua a contare quando è nascosto e resta visibile durante la pausa.|Відлік починається з першого ходу й триває, коли годинник приховано. Під час паузи годинник видно.|تبدأ الساعة مع أول حركة. يستمر احتساب الوقت عند إخفائها وتظهر أثناء الإيقاف المؤقت.|घड़ी पहली चाल से चलती है। छिपाने पर भी समय गिनती है और विराम के दौरान दिखती है।|第一步开始计时。隐藏计时器后仍会计时，暂停时会显示计时器。",
   suits: 'trefl karo pik kier|clubs diamonds spades hearts|Kreuz Karo Pik Herz|tréboles diamantes picas corazones|trèfle carreau pique cœur|fiori quadri picche cuori|трефи бубни піки чирви|سباتي ديناري بستوني كُبّة|चिड़ी ईंट हुकुम पान|梅花 方块 黑桃 红桃',
   bases: 'Na bazach|On foundations|Auf Zielstapeln|En las bases|Sur les fondations|Sulle basi|На базах|على الأساسات|आधार पर|已收集',
   base: 'Baza|Foundation|Zielstapel|Base|Fondation|Base|База|أساس|आधार|基础堆',

@@ -1,10 +1,12 @@
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.22.0-f903801fd7fa';
+import { migrateSave } from './migration.js';
 import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.22.0-f903801fd7fa';
 import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.22.0-f903801fd7fa';
 import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.22.0-f903801fd7fa';
 import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.22.0-f903801fd7fa';
 import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.22.0-f903801fd7fa';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.22.0-f903801fd7fa';
-import { copy, languages } from './strings.js?v=0.2.0';
+import { copy, languages } from './strings.js?v=1.0.0';
 import {
   suits, suit, rank, columns, bases, STOCK, WASTE, PASSES, baseSuit, canRecycle,
   deal, move, accepts, targets, collected, outcome, rulesFor,
@@ -24,6 +26,7 @@ const themeIds = [...standardIds, ...scenicIds];
 const schema = {
   game: storageKey, languages,
   options: {
+    showClock: value => typeof value === 'boolean',
     undo: value => typeof value === 'boolean',
     rules: value => typeof value?.kingsOnEmpty === 'boolean' &&
       typeof value.unlimitedPasses === 'boolean' && Object.keys(value).length === 2,
@@ -37,6 +40,7 @@ function read(key) {
   try { return JSON.parse(localStorage.getItem(key)) ?? {}; }
   catch { return {}; }
 }
+await migrateSave();
 bindGamePageOrientation(document.body);
 
 const saved = read(storageKey);
@@ -47,6 +51,7 @@ let preferences = {
   language: languages.includes(previous.language) ? previous.language : 'pl',
   theme: [...standardIds, ...progress.unlocked].includes(previous.theme) ? previous.theme : 'classic',
   large: previous.large === true, contrast: previous.contrast === true,
+  showClock: previous.showClock !== false,
   undo: previous.undo === true,
   rules: rulesFor(previous.rules),
 };
@@ -64,11 +69,23 @@ function recordResult(result) {
   stats = updateRewards(progress);
 }
 
+const clockStore = createClockStore(storageKey);
+const clock = mountSolitaireClock(board, {
+  language: preferences.language, saved: game.id === saved.match?.id ? saved.timing : null,
+  started: game.moves.length > 0, finished: Boolean(outcome(game)),
+  onCheckpoint() {
+    try { clockStore.checkpoint(clock.snapshot()); } catch { saveFailed = true; }
+  },
+  onPauseChange() { stack.reset(); selected = null; render(); },
+});
+const clockHost = board.querySelector('.gc-game-clock');
+const clockRow = clockHost.parentElement;
+
 function save() {
   try {
     localStorage.setItem(storageKey + '.progress', JSON.stringify(progress));
     const match = snapshot(game);
-    localStorage.setItem(storageKey, JSON.stringify({ preferences, match }));
+    clockStore.write({ preferences, match }, clock.snapshot());
     saveFailed = false;
   } catch { saveFailed = true; }
 }
@@ -202,7 +219,9 @@ function draw() {
   const counter = document.createElement('bdi');
   counter.dir = 'ltr';
   counter.textContent = game.pass + '/' + limit;
-  byId('pass').replaceChildren(text.stock + ' ', counter);
+  const stockLabel = document.createElement('span');
+  stockLabel.textContent = text.stock + ' ';
+  byId('pass').replaceChildren(stockLabel, counter);
   const prompt = selected != null ? (possible.length ? 'land' : 'blocked') :
     piles[STOCK].length ? 'choose' : recycle ? 'again' : 'chooseCard';
   byId('instructions').textContent = text[result === 'won' ? 'win' : result === 'lost' ? 'noJumps' : prompt];
@@ -279,6 +298,8 @@ const updateNewGame = GamesChestNewGame.mount(byId('new-game-controls'), {
   onStart: opener => pending() ? chooseRules(opener) : restart(),
 });
 reset.addEventListener('close', () => {
+  // Rotation can hide the opener while the rules dialog is open.
+  if (toolbar.inert) GamesChestToolbar.focus(byId('new-game'));
   if (reset.returnValue === 'restart') {
     restart({ kingsOnEmpty: kings.checked, unlimitedPasses: unlimited.checked });
   }
@@ -302,6 +323,7 @@ function restart(rules = preferences.rules) {
   const next = newMatch(rules);
   recordResult('interrupted');
   game = next;
+  clock.reset();
   preferences.rules = rules;
   drawer.reset();
   commit();
@@ -318,6 +340,8 @@ function commit() {
   stack.reset();
   selected = null;
   const result = outcome(game);
+  if (game.moves.length) clock.start();
+  if (result) clock.finish();
   recordResult(result);
   save();
   render();
@@ -349,6 +373,7 @@ function transition(from, to, mode, origins) {
 }
 
 function play(from, to, origins) {
+  if (clock.paused) return false;
   if (!act(game, from, to)) {
     byId('instructions').textContent = labels().invalid;
     return false;
@@ -359,6 +384,7 @@ function play(from, to, origins) {
 
 for (const [action, button] of Object.entries(buttons)) {
   button.addEventListener('click', () => {
+    if (clock.paused) return;
     const path = navigate(game, action);
     if (path) transition(...path, action);
   });
@@ -417,6 +443,11 @@ function introduction(text) {
 function render() {
   const text = labels();
   root.lang = preferences.language;
+  clock.setLanguage(preferences.language);
+  byId('show-clock').checked = preferences.showClock;
+  // Detach only the display. Always keep Resume reachable while paused.
+  if (!preferences.showClock && !clock.paused) clockHost.remove();
+  else if (!clockHost.isConnected) clockRow.append(clockHost);
   root.dir = preferences.language === 'ar' ? 'rtl' : 'ltr';
   document.title = text.title + ' · Games Chest';
   document.querySelector('meta[name="apple-mobile-web-app-title"]').content = text.title;
@@ -460,7 +491,11 @@ function render() {
   const next = themes().find(entry => !entry.available);
   renderProgress({
     language: preferences.language, primary: { kind: 'completed', count: stats.completed },
-    metrics: () => [[text.attempts, stats.completed], [text.wins, stats.wins], [text.losses, stats.losses]],
+    solitaire: () => ({
+      outcomes: Object.values(progress.results).map(result => result === 'won' ? 'win' : 'loss'),
+      lossLabel: text.losses,
+      extraMetrics: [[text.attempts, stats.completed]],
+    }),
     rewards: { total: scenicIds.length, unlocked: progress.unlocked.length,
       next: next && { name: next.label, ...next.reward, detail: next.reward.description } },
   });
@@ -471,13 +506,14 @@ function render() {
     button.querySelector('[data-gc-toolbar-label]').textContent = undoRedoText(key, preferences.language);
     button.setAttribute("aria-label", undoRedoText(key, preferences.language));
   }
-  renderUndoButtons(buttons, game.history, preferences.undo);
+  renderUndoButtons(buttons, game.history, preferences.undo, clock.paused);
   shelf.querySelector('[data-gc-history-close]').setAttribute('aria-label', text.close);
   drawer.update('moves', () => renderMoves());
   refreshHeader();
   draw();
   refreshToolbar();
 }
+byId('show-clock').addEventListener('change', event => changePreferences({ showClock: event.target.checked }));
 byId('language').addEventListener('change', event => changePreferences({ language: event.target.value }));
 byId('contrast').addEventListener('click', () => changePreferences({ contrast: !preferences.contrast }));
 byId('large').addEventListener('change', event => changePreferences({ large: event.target.checked }));
@@ -517,12 +553,12 @@ file.addEventListener('change', async () => {
   try {
     if (source.size > GamesChestBackup.maxBytes) throw Error();
     const raw = await source.text();
-    // Older backups only carried the undo preference. Keep the local rule
-    // choices when importing one, and never change the deal being played.
+    // Preserve local choices absent from pre-0.2 or pre-1.0 backups.
     const options = JSON.parse(raw)?.configuration?.options;
-    const legacy = options && !Object.hasOwn(options, 'rules');
-    imported = GamesChestBackup.parse(raw, legacy
-      ? { ...schema, options: { undo: schema.options.undo } } : schema);
+    const validators = { ...schema.options };
+    if (!Object.hasOwn(options, 'showClock')) delete validators.showClock;
+    if (!Object.hasOwn(options, 'rules')) delete validators.rules;
+    imported = GamesChestBackup.parse(raw, { ...schema, options: validators });
     if (![...standardIds, ...imported.progress.unlocked].includes(imported.preferences.theme)) throw Error();
     byId('backup-preview').textContent = labels().backupPreview.replace('{count}', Object.keys(imported.progress.results).length);
     confirmRestore({ opener: importButton, heading: labels().backupImport, closeLabel: labels().close });

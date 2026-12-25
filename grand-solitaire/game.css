@@ -86,6 +86,15 @@ body {
   border: 0;
 }
 #pass { white-space: nowrap; }
+@container gc-foundations (width < 24em) {
+  #pass > span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 .grand-solitaire-preview { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2%; padding: 7% 5%; }
 .grand-solitaire-preview .gc-solitaire-pile { min-height: 100%; }
 
@@ -96,12 +105,14 @@ body {
    line up vertically on narrow screens. */
 @container gc-solitaire-play (aspect-ratio < 1.09) {
   #felt {
+    --felt-inset: clamp(6px, 1.3vmin, 16px);
+    --grand-gap: clamp(3px, .55cqw, 9px);
     grid-template: auto minmax(0, 1fr) / repeat(6, minmax(0, 1fr));
-    row-gap: calc(2 * var(--grand-gap));
+    row-gap: var(--grand-gap);
   }
   #table, #supply {
     --gc-grid-cell: calc((100cqw - 5 * var(--grand-gap)) / 6);
-    --gc-grid-row: calc((100cqh - 8 * var(--grand-gap) - 1px) / 2);
+    --gc-grid-row: calc((100cqh - 5 * var(--grand-gap) - 1px) / 2);
   }
   #bases {
     grid-column: 1 / 5;
@@ -111,8 +122,8 @@ body {
   #supply { grid-column: 5 / 7; height: var(--gc-grid-card-height); align-self: center; }
   #columns {
     grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
-    row-gap: calc(3 * var(--grand-gap));
-    padding-top: calc(2 * var(--grand-gap));
+    row-gap: calc(2 * var(--grand-gap));
+    padding-top: var(--grand-gap);
   }
 }
 /* In short landscape the panel moves the stock rail to the preferred side. */
