@@ -1,3 +1,7 @@
+## 1.14.4
+
+- Kafelek Pasjansa Wielkiego prowadzi do `https://grand.games-chest.com/`. Poprzedni adres pozwala przenieść zapis gry w tej samej przeglądarce.
+
 ## 1.14.3
 
 - Pasjans Wielki 0.1.6 korzysta z lokalnych nazw gier w katalogu offline.
