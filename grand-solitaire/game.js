@@ -1,12 +1,12 @@
-import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.22.0-f903801fd7fa';
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.23.2-247563978723';
 import { migrateSave } from './migration.js';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.22.0-f903801fd7fa';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.22.0-f903801fd7fa';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.22.0-f903801fd7fa';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.22.0-f903801fd7fa';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.22.0-f903801fd7fa';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.22.0-f903801fd7fa';
-import { copy, languages } from './strings.js?v=1.1.0';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.23.2-247563978723';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.23.2-247563978723';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.23.2-247563978723';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.23.2-247563978723';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.23.2-247563978723';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.23.2-247563978723';
+import { cardName, copy, languages } from './strings.js?v=1.1.1';
 import {
   suits, suit, rank, columns, bases, STOCK, WASTE, PASSES, baseSuit, canRecycle,
   deal, move, accepts, targets, collected, outcome, rulesFor, finishPlan,
@@ -137,7 +137,7 @@ const faces = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
 function card(id) {
   const value = faces[rank(id) - 1];
   const index = indexName(value);
-  return { id, rank: value, index, suit: suits[suit(id)], label: index + ' ' + labels().suits.split(' ')[suit(id)] };
+  return { id, rank: value, index, suit: suits[suit(id)], label: cardName(labels(), value, suit(id)) };
 }
 
 function indexName(value) {
@@ -246,7 +246,7 @@ function draw() {
       bind(button, { card, top, empty }) {
         if (empty && foundation) {
           button.firstElementChild.dataset.gcSuit = symbol;
-          button.setAttribute('aria-label', label + ' · A');
+          button.setAttribute('aria-label', label + ' · ' + cardName(text, 'A', baseSuit(i)));
         }
         if (stock) {
           button.disabled = !!result || (!recycle && empty);
@@ -449,7 +449,7 @@ function renderMoves() {
   const replay = deal(game.cards, game.rules);
   const names = game.moves.slice(0, game.cursor).map(([from, to]) => {
     const pile = replay.piles[from];
-    const name = from === STOCK ? (pile.length ? labels().draw + ' · ' + card(pile.at(-1)).label : labels().recycle)
+    const name = from === STOCK ? (pile.length ? labels().drawn + ' · ' + card(pile.at(-1)).label : labels().recycled)
       : card(pile.at(-1)).label;
     move(replay, from, to);
     return name;
@@ -475,7 +475,7 @@ function renderHelpText(element, text) {
     example.dir = 'ltr';
     example.dataset.gcSuit = symbol;
     example.setAttribute('role', 'img');
-    example.setAttribute('aria-label', part.slice(0, -1) + ' ' + labels().suits.split(' ')[suits.indexOf(symbol)]);
+    example.setAttribute('aria-label', cardName(labels(), part.slice(0, -1), suits.indexOf(symbol)));
     example.textContent = part;
     return example;
   }));
@@ -545,6 +545,7 @@ function render() {
       next: next && { name: next.label, ...next.reward, detail: next.reward.description } },
   });
   settings.render(preferences.language);
+  if (backupMessage) status.textContent = text[backupMessage];
   settings.showSaveResult(!saveFailed, { scroll: false });
   byId('save-note').textContent = saveFailed ? text.saveError : '';
   for (const [key, button] of Object.entries(buttons)) {
@@ -571,6 +572,11 @@ bindGamePageFullscreen(page, {
 });
 
 const { exportButton, importButton, file, status } = settings.backup;
+let backupMessage;
+function showBackupMessage(key) {
+  backupMessage = key;
+  status.textContent = labels()[key];
+}
 exportButton.addEventListener('click', () => {
   try {
     const backup = GamesChestBackup.stringify(preferences, progress, schema);
@@ -580,7 +586,7 @@ exportButton.addEventListener('click', () => {
     link.download = 'grand-solitaire.json';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  } catch { status.textContent = labels().saveError; }
+  } catch { showBackupMessage('exportError'); }
 });
 let imported;
 const confirmRestore = GamesChestDialogWindow.mountConfirmation(byId('restore'), {
@@ -588,7 +594,7 @@ const confirmRestore = GamesChestDialogWindow.mountConfirmation(byId('restore'),
     mergeProgress(progress, imported.progress);
     stats = updateRewards(progress);
     changePreferences(imported.preferences);
-    status.textContent = saveFailed ? labels().saveError : labels().backupDone;
+    showBackupMessage(saveFailed ? 'saveError' : 'backupDone');
   },
 });
 importButton.addEventListener('click', () => file.click());
@@ -608,7 +614,7 @@ file.addEventListener('change', async () => {
     byId('backup-preview').textContent = labels().backupPreview.replace('{count}', Object.keys(imported.progress.results).length);
     confirmRestore({ opener: importButton, heading: labels().backupImport, closeLabel: labels().close });
   } catch (error) {
-    status.textContent = labels()[({ game: 'backupGame', version: 'backupVersion' })[error.code] ?? 'backupError'];
+    showBackupMessage(({ game: 'backupGame', version: 'backupVersion' })[error.code] ?? 'backupError');
   } finally { file.value = ''; }
 });
 recordResult(outcome(game));

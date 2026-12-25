@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Autorzy i licencje · Pasjans Wielki</title>
-  <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=1.22.0-f903801fd7fa">
-  <link rel="stylesheet" href="vendor/games-chest-ui/game-header.css?v=1.22.0-f903801fd7fa">
-  <link rel="stylesheet" href="vendor/games-chest-ui/credits-page.css?v=1.22.0-f903801fd7fa">
-  <script src="vendor/games-chest-ui/credits-page.js?v=1.22.0-f903801fd7fa" data-gc-credits-preferences="grand-solitaire preferences"></script>
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=1.23.2-247563978723">
+  <link rel="stylesheet" href="vendor/games-chest-ui/game-header.css?v=1.23.2-247563978723">
+  <link rel="stylesheet" href="vendor/games-chest-ui/credits-page.css?v=1.23.2-247563978723">
+  <script src="vendor/games-chest-ui/credits-page.js?v=1.23.2-247563978723" data-gc-credits-preferences="grand-solitaire preferences"></script>
 
 </head>
 <body class="gc-credits-page">
@@ -42,11 +42,11 @@
   <p lang="de" data-gc-credits-lang="de" hidden>Spielbrett und Symbol wurden für dieses Spiel gestaltet. <a href="UI-NOTICES.md">Games Chest UI</a></p>
   <p lang="es" data-gc-credits-lang="es" hidden>El tablero y el icono se crearon para este juego. <a href="UI-NOTICES.md">Games Chest UI</a></p>
   <p lang="fr" data-gc-credits-lang="fr" hidden>Le plateau et l’icône ont été créés pour ce jeu. <a href="UI-NOTICES.md">Games Chest UI</a></p>
-  <p lang="it" data-gc-credits-lang="it" hidden>La tavola e l’icona sono state create per questo gioco. <a href="UI-NOTICES.md">Games Chest UI</a></p>
-  <p lang="uk" data-gc-credits-lang="uk" hidden>Дошку та значок створено для цієї гри. <a href="UI-NOTICES.md">Games Chest UI</a></p>
+  <p lang="it" data-gc-credits-lang="it" hidden>Il tavolo da gioco e l’icona sono stati creati per questo gioco. <a href="UI-NOTICES.md">Games Chest UI</a></p>
+  <p lang="uk" data-gc-credits-lang="uk" hidden>Ігрове поле та значок створено для цієї гри. <a href="UI-NOTICES.md">Games Chest UI</a></p>
   <p lang="ar" data-gc-credits-lang="ar" hidden>صُمّمت اللوحة والأيقونة لهذه اللعبة. <a href="UI-NOTICES.md">Games Chest UI</a></p>
   <p lang="hi" data-gc-credits-lang="hi" hidden>बोर्ड और आइकन इसी खेल के लिए बनाए गए हैं। <a href="UI-NOTICES.md">Games Chest UI</a></p>
-  <p lang="zh-Hans" data-gc-credits-lang="zh-Hans" hidden>棋盘和图标专为本游戏设计。 <a href="UI-NOTICES.md">Games Chest UI</a></p>
+  <p lang="zh-Hans" data-gc-credits-lang="zh-Hans" hidden>牌桌和图标专为本游戏设计。 <a href="UI-NOTICES.md">Games Chest UI</a></p>
       </section>
       <section data-gc-credits-section="dependencies" aria-labelledby="gc-credit-dependencies">
         <h2 id="gc-credit-dependencies" data-gc-credits-section-heading translate="no">Biblioteki i fonty</h2>
@@ -73,7 +73,7 @@
     <p class="gc-credits-page__return"><a href="./" data-gc-back-link translate="no">Wróć do gry</a></p>
   </main>
 <script type="module">
-  import { copy } from './strings.js';
+  import { copy } from './strings.js?v=1.1.1';
   const heading = document.querySelector('[data-gc-credits-heading]');
   function localizeGameName() {
     heading.dataset.gcCreditsHeading = copy[document.documentElement.lang].title;
@@ -81,6 +81,6 @@
   localizeGameName();
   new MutationObserver(localizeGameName).observe(document.documentElement, { attributeFilter: ['lang'] });
 </script>
-  <script type="module" src="vendor/games-chest-ui/credits-notices.js?v=1.22.0-f903801fd7fa"></script>
+  <script type="module" src="vendor/games-chest-ui/credits-notices.js?v=1.23.2-247563978723"></script>
 </body>
 </html>
