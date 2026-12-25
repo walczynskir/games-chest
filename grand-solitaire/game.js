@@ -6,12 +6,12 @@ import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.22.0
 import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.22.0-f903801fd7fa';
 import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.22.0-f903801fd7fa';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.22.0-f903801fd7fa';
-import { copy, languages } from './strings.js?v=1.0.0';
+import { copy, languages } from './strings.js?v=1.1.0';
 import {
   suits, suit, rank, columns, bases, STOCK, WASTE, PASSES, baseSuit, canRecycle,
-  deal, move, accepts, targets, collected, outcome, rulesFor,
-} from './engine.js?v=0.2.0';
-import { newMatch, resume, act, navigate, snapshot, validId } from './session.js?v=0.2.0';
+  deal, move, accepts, targets, collected, outcome, rulesFor, finishPlan,
+} from './engine.js?v=1.1.0';
+import { newMatch, resume, act, navigate, snapshot, validId } from './session.js?v=1.1.0';
 import { mergeProgress, updateRewards } from './progress.js';
 
 const storageKey = 'grand-solitaire';
@@ -76,7 +76,12 @@ const clock = mountSolitaireClock(board, {
   onCheckpoint() {
     try { clockStore.checkpoint(clock.snapshot()); } catch { saveFailed = true; }
   },
-  onPauseChange() { stack.reset(); selected = null; render(); },
+  onPauseChange(paused) {
+    stack.reset();
+    selected = null;
+    render();
+    if (!paused) finishIfClear();
+  },
 });
 const clockHost = board.querySelector('.gc-game-clock');
 const clockRow = clockHost.parentElement;
@@ -349,6 +354,45 @@ function commit() {
   return result;
 }
 
+// Capture all sources before the single redraw. The triggering move is
+// already in the history, but the DOM still shows the previous position.
+function finishIfClear(trigger) {
+  if (clock.paused || game.cursor !== game.moves.length) return false;
+  const plan = finishPlan(game);
+  if (!plan.length) return false;
+
+  const flights = [];
+  const covered = new Set();
+  function addFlight(from, to) {
+    const under = covered.has(to) ? null : motion.capture(topCard(to));
+    covered.add(to);
+    flights.push({ from, to, under });
+  }
+  if (trigger && bases.includes(trigger.to)) addFlight(trigger.start, trigger.to);
+  for (const [from, to] of plan) {
+    const pile = game.piles[from];
+    const id = pile.at(-1);
+    let start;
+    if (id === trigger?.id) {
+      start = trigger.start;
+    } else if (from === WASTE) {
+      // Only the top waste card has a DOM node.
+      start = motion.capture(topCard(WASTE));
+    } else {
+      start = motion.capture(hosts[from].children[pile.length - 1]);
+    }
+    if (from === WASTE) start.copy = GamesChestPlayingCard.face(card(id), 'solitaire');
+    addFlight(start, to);
+    act(game, from, to);
+  }
+
+  const result = commit();
+  motion.playSolitaire(flights.map(flight => ({ ...flight, to: topCard(flight.to) })), 'move', {
+    result, onWin: () => GameVictory(true, labels().win, felt),
+  });
+  return true;
+}
+
 // Move the exposed card only. Recycling and undo can reverse the flight.
 function transition(from, to, mode, origins) {
   const turn = from === STOCK || to === STOCK;
@@ -357,6 +401,7 @@ function transition(from, to, mode, origins) {
     from = to === STOCK ? WASTE : STOCK;
   }
   const start = origins?.[0] ?? motion.capture(topCard(from));
+  if (mode === 'move' && finishIfClear({ start, to, id: game.piles[to].at(-1) })) return;
   const under = bases.includes(to) ? motion.capture(topCard(to)) : null;
   const result = commit();
   lastFocus = topCard(to);
@@ -577,6 +622,7 @@ GamesChestWelcome.mount({
 });
 
 if (saved.match?.id !== game.id) showDeal();
+else if (pending()) finishIfClear();
 
 // These classic scripts insert their panels before <main>, so start them after mountGamePage.
 const { pwaInstall, pwaUpdate } = byId('game-entry').dataset;

@@ -65,6 +65,30 @@ export const targets = (game, from) => destinations.filter(to => accepts(game, f
 export const canRecycle = ({ piles, pass, rules }) =>
   (pass < PASSES || rules.unlimitedPasses) && !piles[STOCK].length && piles[WASTE].length > 0;
 
+// Only clear a position that can be won without drawing or rearranging cards.
+// Equal foundations of one suit are interchangeable. Advancing either one
+// cannot prevent another card of that rank from using the other foundation.
+export function finishPlan(game) {
+  if (game.piles[STOCK].length) return [];
+  const piles = game.piles.map(pile => pile.slice());
+  const trial = { ...game, piles };
+  const moves = [];
+  let remaining = deck.length - collected(game);
+  while (remaining > 0) {
+    const before = remaining;
+    for (const from of sources) {
+      if (!piles[from].length) continue;
+      const to = bases.find(base => accepts(trial, from, base));
+      if (to === undefined) continue;
+      piles[to].push(piles[from].pop());
+      moves.push([from, to]);
+      remaining--;
+    }
+    if (remaining === before) return [];
+  }
+  return moves;
+}
+
 export function outcome(game) {
   if (collected(game) === deck.length) return 'won';
   const { piles } = game;
