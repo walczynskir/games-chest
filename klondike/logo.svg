@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#173553"/><stop offset="1" stop-color="#267772"/>
+  </linearGradient>
+  <path id="card" d="M-31-52H31Q39-52 39-44V44Q39 52 31 52H-31Q-39 52-39 44V-44Q-39-52-31-52Z" stroke="#142f46" stroke-width="4"/>
+ </defs>
+ <rect width="192" height="192" rx="39" fill="url(#sky)"/>
+ <path d="M96 10l5 11 11 5-11 5-5 11-5-11-11-5 11-5z" fill="#ffcf67"/>
+ <g transform="translate(96 106)">
+  <use href="#card" fill="#ffcb64" transform="translate(-32 3) rotate(-23)"/>
+  <use href="#card" fill="#ef754d" transform="translate(32 3) rotate(23)"/>
+  <use href="#card" fill="#fffdf3" transform="translate(0 -8)"/>
+  <path fill="#173553" d="M0-44C-9-28-29-20-29-4A16 16 0 0 0-5 10Q-6 22-15 26H15Q6 22 5 10A16 16 0 0 0 29-4C29-20 9-28 0-44"/>
+  <path stroke="#ffcc5d" stroke-width="5" fill="none" stroke-linejoin="round" d="M-17 1l10-17 7 11 8-16L18 1"/>
+ </g>
+</svg>

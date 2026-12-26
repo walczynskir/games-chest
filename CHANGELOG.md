@@ -1,3 +1,7 @@
+## 1.17.0
+
+- Klondike z dobieraniem po jednej lub trzech kartach dołącza do kategorii „Karciane” i „Pasjanse”.
+
 ## 1.16.1
 
 - Kontrola wydania sprawdza tag Ogródka i innych gier w podkatalogach według pliku `version.json` danej gry. Tag katalogu nadal musi odpowiadać `VERSION`.

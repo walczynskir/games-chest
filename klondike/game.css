@@ -1,0 +1,121 @@
+body {
+  margin: 0;
+  background: var(--palette-bg);
+  color: var(--palette-ink);
+  font: 1rem/1.45 system-ui, sans-serif;
+}
+:root[data-large-text] body { font-size: 1.125rem; }
+#help-dialog [data-gc-suit] { display: inline-block; white-space: nowrap; }
+#brand img { flex: none; border-radius: 20%; }
+.gc-game-page { --gc-page-max-width: 1190px; --gc-page-fullscreen-gap: 8px; }
+#board { background: var(--palette-paper); }
+[data-scenic-reward] #board { background: color-mix(in srgb, var(--palette-paper) 72%, transparent); }
+#log, #log-sort { max-width: 24em; margin: auto; }
+#log-sort:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+#log-order { min-height: 44px; font: inherit; background: var(--palette-paper); color: var(--palette-ink); }
+#log { padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+#log li { padding: .5em; border-bottom: 1px solid var(--palette-line); }
+#log [aria-current] { background: var(--palette-wash); font-weight: bold; }
+#new-game-dialog .gc-new-game-dialog__option {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .5em .8em;
+  margin-top: 8px;
+  cursor: pointer;
+}
+.gc-game-page:not([data-gc-page-fullscreen]) #board {
+  height: clamp(510px, min(70vw, 100svh - 285px), 790px);
+}
+@media (orientation: portrait) {
+  .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(380px, 123vw, 950px); }
+}
+.klondike-preview { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1%; padding: 6% 4%; }
+.klondike-preview .gc-solitaire-pile { min-height: 100%; }
+.gc-solitaire-panel__felt {
+  --felt-inset: clamp(5px, 1.6vmin, 16px);
+  --gap: clamp(3px, 1vmin, 10px);
+  --gc-slot-ink: var(--palette-ink);
+  border: 1px solid var(--palette-line);
+  box-shadow: inset 0 2px 9px #0002;
+  grid-template: auto minmax(0, 1fr) / repeat(7,minmax(0,1fr));
+  gap: var(--gap);
+}
+:is([data-theme="classic"],[data-theme="navy"],[data-scenic-reward]) #felt { --gc-slot-ink: white; }
+#table, #supply {
+  --gc-grid-cell: min(128px, (100cqw - 6 * var(--gap)) / 7);
+  --gc-grid-row: calc(100cqh - 2 * var(--gap));
+  --gc-grid-edges: 15;
+  --gc-grid-space: 30cqh;
+}
+#table { display: contents; }
+#columns, #bases, #supply {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  gap: var(--gap);
+  direction: ltr;
+}
+#columns {
+  grid-area: 2 / 1 / 3 / -1;
+  grid-template: minmax(0, 1fr) / repeat(7, minmax(0, 1fr));
+  padding-top: var(--gap);
+  border-top: 1px solid #ffffff55;
+}
+#bases {
+  grid-area: 1 / 4 / 2 / -1;
+  height: var(--gc-grid-card-height);
+  grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr));
+}
+:where(#supply) { grid-area: 1 / 1 / 2 / 3; }
+#supply {
+  grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+/* In draw-three mode reserve the spare top cell for the waste fan. */
+#supply [data-gc-pile-kind="waste"] { --gc-slot-width: var(--gc-grid-card); }
+@media (orientation: portrait), (min-height: 561px) {
+  #felt[data-three] #supply {
+    grid-column: 1 / 4;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+/* Leave the full height of short screens to the seven tableau columns.
+   The shared panel places the stock rail on the user's chosen side. */
+@media (orientation: landscape) and (max-height: 560px) {
+  body[data-gc-page-orientation="landscape"] {
+    .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(310px, 54vw, 470px); }
+    #felt { --felt-inset: 5px; --gap: 3px; }
+    #table, #supply {
+      --gc-grid-cell: calc((100cqw - 10 * var(--gap)) / 10);
+      --gc-grid-row: calc(100cqh - var(--gap));
+      --gc-grid-space: 0px;
+    }
+    #felt[data-three] :is(#table, #supply) {
+      --gc-grid-cell: calc((100cqw - 10 * var(--gap)) / 11);
+    }
+    #felt[data-three] #supply { width: calc(2 * var(--gc-grid-card)); }
+    #table {
+      display: grid;
+      min-height: 0;
+      min-width: 0;
+      grid-template: minmax(0,1fr) / calc(2 * var(--gc-grid-card) + var(--gap)) minmax(0,1fr);
+      gap: calc(2 * var(--gap));
+    }
+    #bases {
+      grid-area: 1 / 1;
+      height: calc(2 * var(--gc-grid-card-height) + var(--gap));
+      grid-template: repeat(2,minmax(0,1fr)) / repeat(2,minmax(0,1fr));
+      align-self: center;
+    }
+    #columns { grid-area: 1 / 2; border: 0; padding: 0; }
+    :where(#supply) { grid-area: auto; }
+    #supply {
+      width: var(--gc-grid-card);
+      grid-template: repeat(2, var(--gc-grid-card-height)) / minmax(0, 1fr);
+      align-content: space-evenly;
+    }
+  }
+}

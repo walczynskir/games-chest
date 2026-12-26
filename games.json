@@ -314,5 +314,25 @@
       "solitaire"
     ],
     "playMode": "solo"
+  },
+  {
+    "id": "klondike",
+    "url": "https://games-chest.com/klondike/",
+    "pl": "Klondike",
+    "en": "Klondike",
+    "de": "Klondike",
+    "es": "Klondike",
+    "fr": "Klondike",
+    "it": "Klondike",
+    "uk": "Косинка",
+    "ar": "كلوندايك",
+    "hi": "क्लोंडाइक",
+    "zh-Hans": "经典接龙",
+    "icon": "klondike-icon.png",
+    "categories": [
+      "cards",
+      "solitaire"
+    ],
+    "playMode": "solo"
   }
 ]
