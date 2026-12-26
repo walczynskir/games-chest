@@ -1,10 +1,10 @@
-import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.23.2-247563978723';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.23.2-247563978723';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.23.2-247563978723';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.23.2-247563978723';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.23.2-247563978723';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.23.2-247563978723';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.23.2-247563978723';
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.27.1-267c01a4ce05';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.27.1-267c01a4ce05';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.27.1-267c01a4ce05';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.27.1-267c01a4ce05';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.27.1-267c01a4ce05';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.27.1-267c01a4ce05';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.27.1-267c01a4ce05';
 import { cardName, copy } from './strings.js?v=1.0.0';
 import {
   suits, suit, rank, cells, accepts, targets, outcome, finishPlan, deal, move,
@@ -323,6 +323,7 @@ function transition(before, mode, from, origins, stock = []) {
       flights.push({ from: motion.captureBack(topCard(STOCK)), dest: DISCARD, reveal: card(id) });
     }
   }
+  let previous = flights.some(item => item.dest === DISCARD) ? motion.capture(topCard(DISCARD)) : null;
   const result = commit();
   if (mode === 'move' && !result) focusCard(from);
   motion.playSolitaire(flights.map(({ from, dest, flip, reveal }) => {
@@ -332,7 +333,9 @@ function transition(before, mode, from, origins, stock = []) {
     const to = motion.capture(slot);
     to.copy = reveal ? GamesChestPlayingCard.face(reveal, 'solitaire') : from.copy;
     to.target = slot.querySelector('.gc-playing-card');
-    return { from, to, flip: !!reveal };
+    const under = previous;
+    previous = null;
+    return { from, to, flip: !!reveal, under };
   }), mode, {
     result,
     onWin: () => GameVictory(true, labels().win, felt),

@@ -1,11 +1,11 @@
-import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.23.2-247563978723';
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.27.1-267c01a4ce05';
 import { migrateSave } from './migration.js';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.23.2-247563978723';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.23.2-247563978723';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.23.2-247563978723';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.23.2-247563978723';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.23.2-247563978723';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.23.2-247563978723';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.27.1-267c01a4ce05';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.27.1-267c01a4ce05';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.27.1-267c01a4ce05';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.27.1-267c01a4ce05';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.27.1-267c01a4ce05';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.27.1-267c01a4ce05';
 import { cardName, copy, languages } from './strings.js?v=1.1.1';
 import {
   suits, suit, rank, columns, bases, STOCK, WASTE, PASSES, baseSuit, canRecycle,
@@ -402,7 +402,8 @@ function transition(from, to, mode, origins) {
   }
   const start = origins?.[0] ?? motion.capture(topCard(from));
   if (mode === 'move' && finishIfClear({ start, to, id: game.piles[to].at(-1) })) return;
-  const under = bases.includes(to) ? motion.capture(topCard(to)) : null;
+  const coversWaste = to === WASTE && topCard(to).querySelector('.gc-playing-card');
+  const under = bases.includes(to) || coversWaste ? motion.capture(topCard(to)) : null;
   const result = commit();
   lastFocus = topCard(to);
   if (mode === 'move' && result !== 'lost') focusCard(turn ? STOCK : to);

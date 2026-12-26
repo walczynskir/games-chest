@@ -1,5 +1,5 @@
-const release = "1.0.1";
-const revision = "d29b10f6d11b183229f35e3e75dee0101ac69229f820b9807f65085120fd3c59";
+const release = "1.1.0";
+const revision = "f67de025d7b6483f75b36882ab0908d82c65f08b4fe4850af07b99864c0b95dd";
 const files = [
   "UI-NOTICES.md",
   "credits.html",
@@ -70,14 +70,26 @@ const files = [
   "vendor/games-chest-ui/game-update.js",
   "vendor/games-chest-ui/games-chest-menu.css",
   "vendor/games-chest-ui/games-chest-menu.js",
+  "vendor/games-chest-ui/games-chest/358-icon.png",
+  "vendor/games-chest-ui/games-chest/bisley-icon.png",
+  "vendor/games-chest-ui/games-chest/demon-icon.png",
+  "vendor/games-chest-ui/games-chest/dice-poker-icon.svg",
   "vendor/games-chest-ui/games-chest/domino-icon.png",
   "vendor/games-chest-ui/games-chest/domino-logo.svg",
   "vendor/games-chest-ui/games-chest/eightaces-icon.png",
+  "vendor/games-chest-ui/games-chest/farkle-icon-192.png",
+  "vendor/games-chest-ui/games-chest/fifteen-puzzle-koral.png",
+  "vendor/games-chest-ui/games-chest/flower-garden-icon.png",
   "vendor/games-chest-ui/games-chest/games.json",
   "vendor/games-chest-ui/games-chest/garibaldka-icon.png",
   "vendor/games-chest-ui/games-chest/gomoku-icon.png",
+  "vendor/games-chest-ui/games-chest/grand-solitaire-icon.png",
   "vendor/games-chest-ui/games-chest/kierki-icon.png",
+  "vendor/games-chest-ui/games-chest/klondike-icon.png",
+  "vendor/games-chest-ui/games-chest/monte-carlo-icon.png",
   "vendor/games-chest-ui/games-chest/pan-icon.png",
+  "vendor/games-chest-ui/games-chest/peg-solitaire-icon.png",
+  "vendor/games-chest-ui/games-chest/sir-tommy-icon.png",
   "vendor/games-chest-ui/games-chest/sudoku-logo.svg",
   "vendor/games-chest-ui/games-chest/tysiac-icon.svg",
   "vendor/games-chest-ui/garden.webp",

@@ -1,10 +1,10 @@
-import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.24.0-4b412a498737';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.24.0-4b412a498737';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.24.0-4b412a498737';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.24.0-4b412a498737';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.24.0-4b412a498737';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.24.0-4b412a498737';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.24.0-4b412a498737';
+import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.27.1-267c01a4ce05';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.27.1-267c01a4ce05';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.27.1-267c01a4ce05';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.27.1-267c01a4ce05';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.27.1-267c01a4ce05';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.27.1-267c01a4ce05';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.27.1-267c01a4ce05';
 import { cardName, copy } from './strings.js?v=1.0.0';
 import {
   suits, suit, rank, columns, bases, STOCK, DRAWN, baseSuit,

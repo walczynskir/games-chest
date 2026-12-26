@@ -48,7 +48,6 @@ globalThis.GamesChestCardMotion = (() => {
     const slot = face?.parentElement;
     if (copy && slot?.matches('.gc-solitaire-slot[data-gc-count]') && copy.classList.contains('gc-pc-solitaire')) {
       // The face flies without its counter, but the rank must keep the same clearance.
-      copy.dataset.gcMotionCounted = '';
       return { rect, copy, count: slot.dataset.gcCount, depth: slot.dataset.gcPileDepth };
     }
     return { rect, copy };
@@ -247,6 +246,8 @@ globalThis.GamesChestCardMotion = (() => {
             layer.append(base);
           }
           const flight = position(b);
+          // A game can replace a captured face when multiple cards share a destination.
+          if (end.count !== undefined) flight.dataset.gcMotionCounted = '';
           const turn = flip && start.copy && end.copy;
           if (turn) flight.append(start.copy.cloneNode(true), end.copy);
           else {
