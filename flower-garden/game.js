@@ -5,14 +5,14 @@ import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.24.0
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.24.0-4b412a498737';
 import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.24.0-4b412a498737';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.24.0-4b412a498737';
-import { cardName, copy } from './strings.js?v=1.1.0';
+import { cardName, copy } from './strings.js?v=1.2.0';
 import {
   suits, suit, rank, columns, bases, bouquet, baseSuit, runLength,
   deal, move, accepts, targets, collected, outcome, finishPlan,
 } from './engine.js?v=1.1.0';
 import { newMatch, act, navigate } from './session.js?v=1.1.0';
 import { mergeProgress, updateRewards } from './progress.js?v=1.0.0';
-import { storageKey, schema, persist, restore, checkpoint, parseBackup } from './storage.js?v=1.1.0';
+import { storageKey, schema, persist, restore, checkpoint, parseBackup } from './storage.js?v=1.2.0';
 
 const byId = id => document.getElementById(id);
 const root = document.documentElement;
@@ -134,7 +134,12 @@ const hosts = game.piles.map((_, i) => {
   return host;
 });
 byId('bases').append(...bases.map(i => hosts[i]));
-byId('columns').append(...columns.map(i => hosts[i]));
+for (let i = 0; i < columns.length; i += 2) {
+  const pair = document.createElement('div');
+  pair.className = 'bed-pair';
+  pair.append(hosts[i], hosts[i + 1]);
+  byId('columns').append(pair);
+}
 byId('bouquet').append(...bouquet.map(i => hosts[i]));
 
 const topCard = i => hosts[i].lastElementChild;
@@ -186,7 +191,12 @@ new MutationObserver(() => {
   button.replaceChildren(GamesChestPlayingCard.face(card(Number(button.dataset.card)), 'solitaire'));
 }).observe(byId('columns'), { subtree: true, attributeFilter: ['data-gc-stack-lifted'] });
 
+function bedDirection() {
+  return getComputedStyle(felt).getPropertyValue('--garden-spread').trim() || 'down';
+}
+
 function draw() {
+  const direction = bedDirection();
   const text = labels();
   const possible = selected ? targets(game, selected.pile, selected.count) : [];
   const result = outcome(game);
@@ -203,6 +213,7 @@ function draw() {
     const cards = (column ? pile : pile.slice(-1)).map(card);
     const run = runLength(pile);
     GamesChestSolitaireLayout.renderPile(hosts[i], {
+      direction: column ? direction : 'stack',
       kind: column ? 'tableau' : foundation ? 'foundation' : 'reserve',
       cards, count: pile.length, label, showCount: foundation && pile.length > 0,
       marker: foundation ? 'A' + symbol : '',
@@ -233,6 +244,17 @@ function draw() {
     hosts[i].title = label;
   }
 }
+
+// Rebuild the exposed indices only when rotation changes the spread.
+new ResizeObserver(() => {
+  if (hosts[0].dataset.gcSpread === bedDirection()) return;
+  const active = document.activeElement;
+  const pile = felt.contains(active) && active.closest('[data-pile]');
+  const index = pile && Array.from(pile.children).indexOf(active);
+  stack.reset();
+  draw();
+  if (pile && index >= 0) focusCard(Number(pile.dataset.pile), pile.childElementCount - index);
+}).observe(felt);
 
 function themes() {
   const text = labels();

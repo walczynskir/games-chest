@@ -1,5 +1,5 @@
 import { createClockStore } from './vendor/games-chest-ui/game-clock.js?v=1.24.0-4b412a498737';
-import { languages } from './strings.js?v=1.1.0';
+import { languages } from './strings.js?v=1.2.0';
 import { resume, snapshot, validId } from './session.js?v=1.1.0';
 
 export const storageKey = 'flower-garden';
