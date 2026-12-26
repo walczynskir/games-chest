@@ -294,5 +294,25 @@
       "solitaire"
     ],
     "playMode": "solo"
+  },
+  {
+    "id": "flower-garden",
+    "url": "https://games-chest.com/flower-garden/",
+    "pl": "Ogródek",
+    "en": "Flower Garden",
+    "de": "Blumengarten",
+    "es": "Jardín de flores",
+    "fr": "Jardin fleuri",
+    "it": "Giardino fiorito",
+    "uk": "Квітник",
+    "ar": "حديقة الزهور",
+    "hi": "फूलों का बगीचा",
+    "zh-Hans": "花园接龙",
+    "icon": "flower-garden-icon.png",
+    "categories": [
+      "cards",
+      "solitaire"
+    ],
+    "playMode": "solo"
   }
 ]

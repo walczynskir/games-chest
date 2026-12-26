@@ -1,3 +1,7 @@
+## 1.16.0
+
+- Ogródek dołącza do kategorii „Karciane” i „Pasjanse”.
+
 ## 1.15.0
 
 - W kategoriach „Karciane” i „Pasjanse” jest dostępny Monte Carlo z wariantem Piątki na dwie talie.
