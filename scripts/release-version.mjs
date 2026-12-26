@@ -14,8 +14,19 @@ const semver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 if (!semver.test(version || '')) {
   throw new Error('Użycie: node scripts/release-version.mjs X.Y.Z lub --check');
 }
-if (checking && process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME !== `v${version}`) {
-  throw new Error('Tag wydania różni się od VERSION.');
+if (checking && process.env.GITHUB_REF_TYPE === 'tag') {
+  const tag = process.env.GITHUB_REF_NAME;
+  const gameTag = /^([a-z0-9][a-z0-9-]*)-v([0-9.]+)$/.exec(tag);
+  if (gameTag) {
+    // Games published under a catalogue subdirectory have independent versions.
+    const [, id, release] = gameTag;
+    const manifest = id + '/version.json';
+    if (!semver.test(release) || !has(manifest) || JSON.parse(read(manifest)).version !== release) {
+      throw new Error('Tag gry różni się od wersji w ' + manifest);
+    }
+  } else if (tag !== `v${version}`) {
+    throw new Error('Tag wydania różni się od VERSION.');
+  }
 }
 
 if (has('scripts/version.mjs')) {

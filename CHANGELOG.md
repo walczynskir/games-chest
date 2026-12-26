@@ -1,3 +1,7 @@
+## 1.16.1
+
+- Kontrola wydania sprawdza tag Ogródka i innych gier w podkatalogach według pliku `version.json` danej gry. Tag katalogu nadal musi odpowiadać `VERSION`.
+
 ## 1.16.0
 
 - Ogródek dołącza do kategorii „Karciane” i „Pasjanse”.
