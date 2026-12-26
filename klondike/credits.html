@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Autorzy i licencje · Klondike</title>
-  <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=1.24.0-4b412a498737">
-  <link rel="stylesheet" href="vendor/games-chest-ui/game-header.css?v=1.24.0-4b412a498737">
-  <link rel="stylesheet" href="vendor/games-chest-ui/credits-page.css?v=1.24.0-4b412a498737">
-  <script src="vendor/games-chest-ui/credits-page.js?v=1.24.0-4b412a498737" data-gc-credits-preferences="klondike preferences"></script>
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=1.26.1-446c28cedf96">
+  <link rel="stylesheet" href="vendor/games-chest-ui/game-header.css?v=1.26.1-446c28cedf96">
+  <link rel="stylesheet" href="vendor/games-chest-ui/credits-page.css?v=1.26.1-446c28cedf96">
+  <script src="vendor/games-chest-ui/credits-page.js?v=1.26.1-446c28cedf96" data-gc-credits-preferences="klondike preferences"></script>
 
 </head>
 <body class="gc-credits-page">
@@ -73,7 +73,7 @@
     <p class="gc-credits-page__return"><a href="./" data-gc-back-link translate="no">Wróć do gry</a></p>
   </main>
 <script type="module">
-  import { copy } from './strings.js?v=1.0.0';
+  import { copy } from './strings.js?v=1.0.1';
   const heading = document.querySelector('[data-gc-credits-heading]');
   function localizeGameName() {
     heading.dataset.gcCreditsHeading = copy[document.documentElement.lang].title;
@@ -81,6 +81,6 @@
   localizeGameName();
   new MutationObserver(localizeGameName).observe(document.documentElement, { attributeFilter: ['lang'] });
 </script>
-  <script type="module" src="vendor/games-chest-ui/credits-notices.js?v=1.24.0-4b412a498737"></script>
+  <script type="module" src="vendor/games-chest-ui/credits-notices.js?v=1.26.1-446c28cedf96"></script>
 </body>
 </html>

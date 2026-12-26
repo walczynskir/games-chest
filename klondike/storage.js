@@ -1,7 +1,7 @@
-import { validRules, rulesFor } from './engine.js?v=1.0.0';
-import { createClockStore } from './vendor/games-chest-ui/game-clock.js?v=1.24.0-4b412a498737';
-import { languages } from './strings.js?v=1.0.0';
-import { resume, snapshot, validId } from './session.js?v=1.0.0';
+import { validRules, rulesFor } from './engine.js?v=1.0.1';
+import { createClockStore } from './vendor/games-chest-ui/game-clock.js?v=1.26.1-446c28cedf96';
+import { languages } from './strings.js?v=1.0.1';
+import { resume, snapshot, validId } from './session.js?v=1.0.1';
 
 export const storageKey = 'klondike';
 const { standardIds, scenicIds } = GamesChestThemeGallery.catalogue;

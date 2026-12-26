@@ -1,18 +1,18 @@
-import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.24.0-4b412a498737';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.24.0-4b412a498737';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.24.0-4b412a498737';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.24.0-4b412a498737';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.24.0-4b412a498737';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.24.0-4b412a498737';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.24.0-4b412a498737';
-import { cardName, copy } from './strings.js?v=1.0.0';
+import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.26.1-446c28cedf96';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.26.1-446c28cedf96';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.26.1-446c28cedf96';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.26.1-446c28cedf96';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.26.1-446c28cedf96';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.26.1-446c28cedf96';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.26.1-446c28cedf96';
+import { cardName, copy } from './strings.js?v=1.0.1';
 import {
   suits, suit, rank, columns, bases, STOCK, WASTE, canRecycle, baseSuit,
   deal, move, accepts, targets, collected, outcome, finishPlan,
-} from './engine.js?v=1.0.0';
-import { newMatch, act, navigate } from './session.js?v=1.0.0';
-import { mergeProgress, updateRewards } from './progress.js?v=1.0.0';
-import { storageKey, schema, persist, restore, checkpoint, parseBackup } from './storage.js?v=1.0.0';
+} from './engine.js?v=1.0.1';
+import { newMatch, act, navigate } from './session.js?v=1.0.1';
+import { mergeProgress, updateRewards } from './progress.js?v=1.0.1';
+import { storageKey, schema, persist, restore, checkpoint, parseBackup } from './storage.js?v=1.0.1';
 
 const byId = id => document.getElementById(id);
 const root = document.documentElement;
@@ -366,7 +366,15 @@ function transition(mode, [from, to, count] = [], origins) {
       // The old DOM may still have the back of the last exposed card.
       start.copy = GamesChestPlayingCard.face(card(id), 'solitaire');
     }
-    const under = bases.includes(dest) && !covered.has(dest) ? motion.capture(topCard(dest)) : null;
+    // The waste is re-rendered before the draw lands. Retain the old card
+    // at each covered position, including the visible draw-three fan.
+    let under;
+    if (dest === WASTE) {
+      const visible = Math.min(game.rules.draw, game.piles[WASTE].length);
+      under = motion.capture(hosts[WASTE].children[visible - depth]);
+    } else if (bases.includes(dest) && !covered.has(dest)) {
+      under = motion.capture(topCard(dest));
+    }
     covered.add(dest);
     flights.push({ from: start, dest, depth, under, flip: turn && !plan.length });
   }
