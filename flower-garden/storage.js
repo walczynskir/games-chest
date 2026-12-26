@@ -1,7 +1,6 @@
 import { createClockStore } from './vendor/games-chest-ui/game-clock.js?v=1.24.0-4b412a498737';
-import { languages } from './strings.js?v=1.0.0';
-import { rulesFor } from './engine.js?v=1.0.0';
-import { resume, snapshot, validId } from './session.js?v=1.0.0';
+import { languages } from './strings.js?v=1.1.0';
+import { resume, snapshot, validId } from './session.js?v=1.1.0';
 
 export const storageKey = 'flower-garden';
 const { standardIds, scenicIds } = GamesChestThemeGallery.catalogue;
@@ -12,7 +11,6 @@ export const schema = {
   options: {
     showClock: value => typeof value === 'boolean',
     undo: value => typeof value === 'boolean',
-    rules: value => typeof value?.auto === 'boolean' && Object.keys(value).length === 1,
   },
   validProgress: data => data && typeof data.results === 'object' && data.results &&
     !Array.isArray(data.results) && Object.entries(data.results).every(([id, value]) =>
@@ -35,7 +33,6 @@ export function restore() {
     large: previous.large === true, contrast: previous.contrast === true,
     showClock: previous.showClock !== false,
     undo: previous.undo === true,
-    rules: rulesFor(previous.rules),
   };
   const game = resume(saved.match);
   const timing = game.id === saved.match?.id ? saved.timing : null;
@@ -52,7 +49,13 @@ export function checkpoint(timing) {
 }
 
 export function parseBackup(raw) {
-  const imported = GamesChestBackup.parse(raw, schema);
+  // Version 1.0 backups included the finish option. Validate it, then discard it.
+  const options = { ...schema.options };
+  if (Object.hasOwn(JSON.parse(raw)?.configuration?.options ?? {}, 'rules')) {
+    options.rules = value => typeof value?.auto === 'boolean' && Object.keys(value).length === 1;
+  }
+  const imported = GamesChestBackup.parse(raw, { ...schema, options });
+  delete imported.preferences.rules;
   if (![...standardIds, ...imported.progress.unlocked].includes(imported.preferences.theme)) throw Error();
   return imported;
 }

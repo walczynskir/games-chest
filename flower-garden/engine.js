@@ -26,12 +26,10 @@ export function shuffle() {
   return cards;
 }
 
-export const rulesFor = rules => ({ auto: rules?.auto !== false });
-
-export function deal(cards, rules) {
+export function deal(cards) {
   const beds = columns.map(i => cards.slice(6 * i, 6 * i + 6));
   const flowers = cards.slice(36).map(card => [card]);
-  return { piles: [...beds, ...flowers, ...bases.map(() => [])], rules: rulesFor(rules) };
+  return { piles: [...beds, ...flowers, ...bases.map(() => [])] };
 }
 
 // Any suffix of the exposed run may travel. A gap stops the run.
@@ -75,7 +73,6 @@ export function outcome(game) {
 // Foundation moves only expose more sources. If no such move remains,
 // completing this deal still requires a player's decision.
 export function finishPlan(game) {
-  if (!game.rules.auto) return [];
   const trial = { piles: game.piles.map(pile => pile.slice()) };
   const path = [];
   while (collected(trial) < 52) {

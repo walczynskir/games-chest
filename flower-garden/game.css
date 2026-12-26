@@ -108,11 +108,3 @@ body {
     grid-template: repeat(2, var(--gc-grid-card-height)) / repeat(8, minmax(0,1fr));
   }
 }
-#new-game-dialog [role="radiogroup"] { display: grid; gap: .6em; }
-#new-game-dialog .gc-new-game-dialog__option {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  padding-inline: 1em;
-  cursor: pointer;
-}

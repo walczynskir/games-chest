@@ -2,17 +2,17 @@ import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.2
 import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.24.0-4b412a498737';
 import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.24.0-4b412a498737';
 import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.24.0-4b412a498737';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.24.0-4b412a498737';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.24.0-4b412a498737';
 import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.24.0-4b412a498737';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.24.0-4b412a498737';
-import { cardName, copy } from './strings.js?v=1.0.0';
+import { cardName, copy } from './strings.js?v=1.1.0';
 import {
   suits, suit, rank, columns, bases, bouquet, baseSuit, runLength,
   deal, move, accepts, targets, collected, outcome, finishPlan,
-} from './engine.js?v=1.0.0';
-import { newMatch, act, navigate } from './session.js?v=1.0.0';
+} from './engine.js?v=1.1.0';
+import { newMatch, act, navigate } from './session.js?v=1.1.0';
 import { mergeProgress, updateRewards } from './progress.js?v=1.0.0';
-import { storageKey, schema, persist, restore, checkpoint, parseBackup } from './storage.js?v=1.0.0';
+import { storageKey, schema, persist, restore, checkpoint, parseBackup } from './storage.js?v=1.1.0';
 
 const byId = id => document.getElementById(id);
 const root = document.documentElement;
@@ -47,6 +47,7 @@ const clock = mountSolitaireClock(board, {
     stack.reset();
     selected = null;
     render();
+    if (!paused) transition('move');
   },
 });
 const clockHost = board.querySelector('.gc-game-clock');
@@ -252,24 +253,14 @@ const updateTheme = gallery.mountTrigger(byId('theme'), {
 
 const reset = byId('new-game-dialog');
 const openReset = GamesChestNewGameDialog.mount(reset, { sharedWindow: true });
-const finish = reset.querySelector('form').elements.finish;
-bindSettingsInfo(reset);
-function chooseRules(opener) {
-  finish.value = preferences.rules.auto ? 'auto' : 'manual';
-  byId('reset-warning').hidden = !pending();
-  openReset({ opener });
-}
 const updateNewGame = GamesChestNewGame.mount(byId('new-game-controls'), {
-  startId: 'new-game', optionsId: 'new-game-options', dialog: reset,
-  onOptions: chooseRules,
-  onStart: opener => pending() ? chooseRules(opener) : restart(),
+  startId: 'new-game', dialog: reset,
+  onStart: opener => pending() ? openReset({ opener }) : restart(),
 });
 reset.addEventListener('close', () => {
-  // Rotation can hide the opener while the rules dialog is open.
+  // Rotation can hide the opener while the confirmation dialog is open.
   if (toolbar.inert) GamesChestToolbar.focus(byId('new-game'));
-  if (reset.returnValue === 'restart') {
-    restart({ auto: finish.value === 'auto' });
-  }
+  if (reset.returnValue === 'restart') restart();
 });
 const refreshToolbar = GamesChestToolbar.mount(toolbar);
 
@@ -286,12 +277,11 @@ byId('play-again').addEventListener('click', () => {
   restart();
 });
 
-function restart(rules = preferences.rules) {
-  const next = newMatch(rules);
+function restart() {
+  const next = newMatch();
   recordResult('interrupted');
   game = next;
   clock.reset();
-  preferences.rules = rules;
   drawer.reset();
   commit();
   showDeal();
@@ -316,13 +306,14 @@ function commit() {
   return result;
 }
 
-// The model already contains the triggering move. The old DOM still holds
-// every source face, including any run that can go straight to foundations.
-function transition(from, to, count, mode, origins) {
-  const moved = game.piles[to].slice(-count);
+// A resumed deal can already be clear. Leave untouched deals and any
+// position under review via Undo alone until play continues.
+function transition(mode, [from, to, count] = [], origins) {
+  const plan = game.cursor > 0 && game.cursor === game.moves.length ? finishPlan(game) : [];
+  if (from === undefined && !plan.length) return;
+  const moved = from === undefined ? [] : game.piles[to].slice(-count);
   const starts = new Map(moved.map((id, i) => [id, origins?.[i] ??
     motion.capture(hosts[from].children[hosts[from].childElementCount - count + i])]));
-  const plan = mode === 'move' ? finishPlan(game) : [];
   const flights = [];
   const covered = new Set();
   function add(id, dest, depth = 1) {
@@ -338,7 +329,7 @@ function transition(from, to, count, mode, origins) {
     act(game, ...step);
   }
   const result = commit();
-  lastFocus = topCard(to);
+  lastFocus = topCard(to ?? flights.at(-1).dest);
   if (mode === 'move' && !result) focusCard(to);
   motion.playSolitaire(flights.map(({ from, dest, depth, under }) => ({
     from, to: hosts[dest].children[hosts[dest].childElementCount - depth], under,
@@ -359,7 +350,7 @@ function play({ pile: from, count }, to, origins) {
     byId('instructions').textContent = labels().invalid;
     return false;
   }
-  transition(from, to, count, 'move', origins);
+  transition('move', [from, to, count], origins);
   return true;
 }
 
@@ -367,7 +358,7 @@ for (const [action, button] of Object.entries(buttons)) {
   button.addEventListener('click', () => {
     if (clock.paused) return;
     const path = navigate(game, action);
-    if (path) transition(...path, action);
+    if (path) transition(action, path);
   });
 }
 
@@ -382,7 +373,7 @@ function renderMoves() {
   byId('empty-log').hidden = game.cursor > 0;
   byId('log-sort').hidden = game.cursor < 2;
   log.replaceChildren();
-  const replay = deal(game.cards, game.rules);
+  const replay = deal(game.cards);
   const names = game.moves.slice(0, game.cursor).map(([from, to, count]) => {
     const name = replay.piles[from].slice(-count).map(id => card(id).label).join(' · ');
     move(replay, from, to, count);
@@ -448,10 +439,9 @@ function render() {
   byId('bouquet').setAttribute('aria-label', text.bouquet);
   byId('bases').setAttribute('aria-label', text.bases);
   toolbar.setAttribute('aria-label', text.title);
-  const help = { autoFinish: game.rules.auto ? text.autoFinish : text.manualHelp };
   for (const element of document.querySelectorAll('[data-copy]')) {
     const key = element.dataset.copy;
-    const value = help[key] ?? text[key];
+    const value = text[key];
     if (element.closest('#help-dialog')) renderHelpText(element, value);
     else element.textContent = value;
   }
@@ -461,7 +451,7 @@ function render() {
   byId('fullscreen').querySelector('[data-gc-toolbar-label]').textContent = fullscreen ? text.exitFullscreen : text.fullscreen;
   updateTheme(gallery.catalogue.name(preferences.theme, preferences.language), text.theme);
   byId('theme').querySelector('.gc-theme-swatch').dataset.gcPalette = preferences.theme;
-  updateNewGame({ label: text.newGame, optionsLabel: text.gameOptions, confirmStart: pending() });
+  updateNewGame({ label: text.newGame, confirmStart: pending() });
   renderHelp({ heading: text.help, closeLabel: text.close });
   const next = themes().find(entry => !entry.available);
   renderProgress({
@@ -552,6 +542,7 @@ GamesChestWelcome.mount({
 });
 
 if (!resumed) showDeal();
+else if (!clock.paused) transition('move');
 
 
 // These classic scripts insert their panels before <main>, so start them after mountGamePage.
