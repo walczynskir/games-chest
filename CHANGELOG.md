@@ -1,3 +1,7 @@
+## 1.18.0
+
+- Sir Tommy z łatwiejszym wariantem Lady Betty dołącza do kategorii „Karciane” i „Pasjanse”.
+
 ## 1.17.0
 
 - Klondike z dobieraniem po jednej lub trzech kartach dołącza do kategorii „Karciane” i „Pasjanse”.

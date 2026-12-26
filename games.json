@@ -334,5 +334,25 @@
       "solitaire"
     ],
     "playMode": "solo"
+  },
+  {
+    "id": "sir-tommy",
+    "url": "https://games-chest.com/sir-tommy/",
+    "pl": "Sir Tommy",
+    "en": "Sir Tommy",
+    "de": "Sir Tommy",
+    "es": "Sir Tommy",
+    "fr": "Sir Tommy",
+    "it": "Sir Tommy",
+    "uk": "Сер Томмі",
+    "ar": "السير تومي",
+    "hi": "सर टॉमी",
+    "zh-Hans": "汤米爵士",
+    "icon": "sir-tommy-icon.png",
+    "categories": [
+      "cards",
+      "solitaire"
+    ],
+    "playMode": "solo"
   }
 ]
