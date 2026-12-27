@@ -1,5 +1,5 @@
-const release = "1.1.0";
-const revision = "39ca79f0fc89bf3012b8b141d6faca952e3314cf2d2467bf8dbb257a2f5fbfdf";
+const release = "1.2.0";
+const revision = "57fe83907f4325fc10acd05dfd0439b17d8466547fc864976a2c37f3da867bfb";
 const files = [
   "UI-NOTICES.md",
   "credits.html",
