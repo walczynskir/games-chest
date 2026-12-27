@@ -1,0 +1,81 @@
+body {
+  margin: 0;
+  background: var(--palette-bg);
+  color: var(--palette-ink);
+  font: 1rem/1.45 system-ui, sans-serif;
+}
+:root[data-large-text] body { font-size: 1.125rem; }
+#brand img { flex: none; border-radius: 20%; }
+.gc-game-page { --gc-page-max-width: 1080px; --gc-page-fullscreen-gap: 8px; }
+#board { background: var(--palette-paper); }
+[data-scenic-reward] #board { background: color-mix(in srgb, var(--palette-paper) 72%, transparent); }
+#log { max-width: 30em; margin: auto; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+#log li { padding: .5em; border-bottom: 1px solid var(--palette-line); }
+#log [aria-current] { background: var(--palette-wash); font-weight: bold; }
+#new-game-dialog [role=radiogroup] { display: grid; gap: .5em; }
+#new-game-dialog .gc-new-game-dialog__option { display: flex; align-items: center; gap: .6em; min-height: 44px; }
+.gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(365px, 51vw, 560px); }
+@media (orientation: portrait) {
+  .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(480px, 165vw, 940px); }
+}
+
+@property --pile-gap { syntax: "<length>"; inherits: true; initial-value: 5px; }
+
+/* Two rows of six with the last pile centered on the preferred side.
+   Resolve one card width inside the felt, before the individual pile containers. */
+#felt {
+  --felt-inset: clamp(7px, 2vmin, 20px);
+  --pile-gap: clamp(5px, 1.7cqmin, 16px);
+  gap: var(--pile-gap);
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--palette-line);
+  box-shadow: inset 0 2px 9px #0002;
+  direction: ltr;
+}
+#felt > div {
+  --gc-grid-card: min((100cqw - 6 * var(--pile-gap)) / 7, (100cqh - var(--pile-gap)) / 2.96);
+  --gc-table-card-size: var(--gc-grid-card);
+  height: calc(var(--gc-grid-card) * 1.48);
+  align-self: center;
+}
+#felt > :last-child { grid-area: 1 / 7 / 3 / 8; }
+@container gc-solitaire-play (aspect-ratio >= 1.55) {
+  :root:is([data-gc-landscape-controls="left"], :dir(rtl):not([data-gc-landscape-controls])) #felt > :last-child {
+    grid-column: 1 / 2;
+  }
+}
+/* Center the shorter rows with half-width grid tracks. */
+@container gc-solitaire-play (aspect-ratio < 1.55) {
+  #felt {
+    grid-template: repeat(3, minmax(0, 1fr)) / repeat(10, minmax(0, 1fr));
+  }
+  #felt > div:nth-child(n) {
+    --gc-grid-card: min((100cqw - 4 * var(--pile-gap)) / 5, (100cqh - 2 * var(--pile-gap)) / 4.44);
+    grid-area: auto / auto / auto / span 2;
+  }
+  #felt > div:is(:first-child, :nth-child(10)) { grid-column-start: 2; }
+}
+@container gc-solitaire-play (aspect-ratio < .82) {
+  #felt { grid-template: repeat(4, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr)); }
+  #felt > div:nth-child(n) {
+    --gc-grid-card: min((100cqw - 3 * var(--pile-gap)) / 4, (100cqh - 3 * var(--pile-gap)) / 5.92);
+    grid-column-start: auto;
+  }
+  #felt > div:is(:first-child, :nth-child(4), :nth-child(11)) { grid-column-start: 2; }
+}
+/* With a pinned toolbar on very short screens a single row gives larger faces. */
+@container gc-solitaire-play (aspect-ratio > 4.45) {
+  #felt { grid-template: minmax(0, 1fr) / repeat(13, minmax(0, 1fr)); }
+  #felt > div:nth-child(n) {
+    --gc-grid-card: min((100cqw - 12 * var(--pile-gap)) / 13, 100cqh / 1.48);
+    grid-row: 1;
+  }
+  #felt > div:last-child { grid-column: 13; }
+}
+.ninety-one-preview {
+  display: grid;
+  grid-template: repeat(2, 1fr) / repeat(7, 1fr);
+  gap: 2%;
+  padding: 7% 4%;
+}
+.ninety-one-preview > :last-child { grid-area: 1 / 7 / 3 / 8; height: 49%; align-self: center; }
