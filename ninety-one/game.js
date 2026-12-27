@@ -1,10 +1,10 @@
-import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.32.0-2a6da623b9dd';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.32.0-2a6da623b9dd';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.32.0-2a6da623b9dd';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.32.0-2a6da623b9dd';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.32.0-2a6da623b9dd';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.32.0-2a6da623b9dd';
-import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.32.0-2a6da623b9dd';
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.33.0-04e9f628b899';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.33.0-04e9f628b899';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.33.0-04e9f628b899';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.33.0-04e9f628b899';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.33.0-04e9f628b899';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.33.0-04e9f628b899';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.33.0-04e9f628b899';
 import { cardName, copy, languages } from './strings.js?v=1.0.0';
 import { suits, suit, rank, goal, deal, move, accepts, score, outcome } from './engine.js?v=1.0.0';
 import { newMatch, resume, act, navigate, snapshot, validId } from './session.js?v=1.0.0';
@@ -276,25 +276,20 @@ const updateTheme = gallery.mountTrigger(byId('theme'), {
 });
 
 const reset = byId('new-game-dialog');
-const openReset = GamesChestNewGameDialog.mount(reset, { sharedWindow: true });
-const retry = reset.querySelector('[value="retry"]');
-bindSettingsInfo(reset);
-function chooseDeal(opener) {
-  reset.querySelector('[value="new"]').checked = true;
-  byId('reset-warning').hidden = !pending();
-  openReset({ opener });
-}
+const dealDialog = GamesChestNewGameDialog.mountSolitaire(reset, {
+  pending,
+  onDeal(action) {
+    restart(action === 'replay');
+  },
+});
 const updateNewGame = GamesChestNewGame.mount(byId('new-game-controls'), {
   startId: 'new-game', optionsId: 'new-game-options', dialog: reset,
-  onOptions: chooseDeal,
-  onStart: opener => pending() ? chooseDeal(opener) : restart(),
+  onOptions: dealDialog.onOptions,
+  onStart: dealDialog.onStart,
 });
 reset.addEventListener('close', () => {
-  // Rotation can hide the opener while the deal dialog is open.
+  // Rotation can hide the opener while the dialog is open.
   if (toolbar.inert) GamesChestToolbar.focus(byId('new-game'));
-  if (reset.returnValue === 'restart') {
-    restart(retry.checked);
-  }
 });
 const refreshToolbar = GamesChestToolbar.mount(toolbar);
 

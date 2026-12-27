@@ -1,11 +1,11 @@
-import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.31.1-495343508075';
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.33.0-04e9f628b899';
 import { migrateSave } from './migration.js';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.31.1-495343508075';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.31.1-495343508075';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.31.1-495343508075';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.31.1-495343508075';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.31.1-495343508075';
-import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.31.1-495343508075';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.33.0-04e9f628b899';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.33.0-04e9f628b899';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.33.0-04e9f628b899';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.33.0-04e9f628b899';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.33.0-04e9f628b899';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.33.0-04e9f628b899';
 import { cardName, copy, languages } from './strings.js?v=1.1.1';
 import {
   suits, suit, rank, columns, bases, STOCK, WASTE, PASSES, baseSuit, canRecycle,
@@ -287,27 +287,27 @@ const updateTheme = gallery.mountTrigger(byId('theme'), {
 });
 
 const reset = byId('new-game-dialog');
-const openReset = GamesChestNewGameDialog.mount(reset, { sharedWindow: true });
 const kings = byId('kings-on-empty');
 const unlimited = byId('unlimited-passes');
 bindSettingsInfo(reset);
-function chooseRules(opener) {
-  kings.checked = preferences.rules.kingsOnEmpty;
-  unlimited.checked = preferences.rules.unlimitedPasses;
-  byId('reset-warning').hidden = !pending();
-  openReset({ opener });
-}
+const dealDialog = GamesChestNewGameDialog.mountSolitaire(reset, {
+  pending,
+  prepare() {
+    kings.checked = preferences.rules.kingsOnEmpty;
+    unlimited.checked = preferences.rules.unlimitedPasses;
+  },
+  onDeal(action) {
+    restart(action === 'new' ? { kingsOnEmpty: kings.checked, unlimitedPasses: unlimited.checked } : undefined, action === 'replay');
+  },
+});
 const updateNewGame = GamesChestNewGame.mount(byId('new-game-controls'), {
   startId: 'new-game', optionsId: 'new-game-options', dialog: reset,
-  onOptions: chooseRules,
-  onStart: opener => pending() ? chooseRules(opener) : restart(),
+  onOptions: dealDialog.onOptions,
+  onStart: dealDialog.onStart,
 });
 reset.addEventListener('close', () => {
-  // Rotation can hide the opener while the rules dialog is open.
+  // Rotation can hide the opener while the dialog is open.
   if (toolbar.inert) GamesChestToolbar.focus(byId('new-game'));
-  if (reset.returnValue === 'restart') {
-    restart({ kingsOnEmpty: kings.checked, unlimitedPasses: unlimited.checked });
-  }
 });
 const refreshToolbar = GamesChestToolbar.mount(toolbar);
 
@@ -324,12 +324,32 @@ byId('play-again').addEventListener('click', () => {
   restart();
 });
 
-function restart(rules = preferences.rules) {
-  const next = newMatch(rules);
-  recordResult('interrupted');
+function restart(rules = preferences.rules, repeat = false) {
+  const next = repeat ? GamesChestNewGameDialog.replayMatch(game, resume) : newMatch(rules);
+  const nextPreferences = { ...preferences, rules };
+  const nextProgress = structuredClone(progress);
+  if (pending()) nextProgress.results[game.id] = 'interrupted';
+  const progressKey = storageKey + '.progress';
+  try {
+    const previous = localStorage.getItem(progressKey);
+    try {
+      localStorage.setItem(progressKey, JSON.stringify(nextProgress));
+      clockStore.write({ preferences: nextPreferences, match: snapshot(next) }, null);
+    } catch (error) {
+      if (previous === null) localStorage.removeItem(progressKey);
+      else localStorage.setItem(progressKey, previous);
+      throw error;
+    }
+  } catch {
+    saveFailed = true;
+    render();
+    return;
+  }
   game = next;
+  preferences = nextPreferences;
+  progress = nextProgress;
+  stats = updateRewards(progress);
   clock.reset();
-  preferences.rules = rules;
   drawer.reset();
   commit();
   showDeal();

@@ -12,8 +12,6 @@ body {
 #log { max-width: 30em; margin: auto; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
 #log li { padding: .5em; border-bottom: 1px solid var(--palette-line); }
 #log [aria-current] { background: var(--palette-wash); font-weight: bold; }
-#new-game-dialog [role=radiogroup] { display: grid; gap: .5em; }
-#new-game-dialog .gc-new-game-dialog__option { display: flex; align-items: center; gap: .6em; min-height: 44px; }
 .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(365px, 51vw, 560px); }
 @media (orientation: portrait) {
   .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(480px, 165vw, 940px); }

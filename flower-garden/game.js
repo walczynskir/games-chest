@@ -1,16 +1,16 @@
-import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.32.0-2a6da623b9dd';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.32.0-2a6da623b9dd';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.32.0-2a6da623b9dd';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.32.0-2a6da623b9dd';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.32.0-2a6da623b9dd';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.32.0-2a6da623b9dd';
-import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.32.0-2a6da623b9dd';
+import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.33.0-04e9f628b899';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.33.0-04e9f628b899';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.33.0-04e9f628b899';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.33.0-04e9f628b899';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.33.0-04e9f628b899';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.33.0-04e9f628b899';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.33.0-04e9f628b899';
 import { cardName, copy } from './strings.js?v=1.2.0';
 import {
   suits, suit, rank, columns, bases, bouquet, baseSuit, runLength,
   deal, move, accepts, targets, collected, outcome, finishPlan,
 } from './engine.js?v=1.1.0';
-import { newMatch, act, navigate } from './session.js?v=1.1.0';
+import { newMatch, resume, act, navigate } from './session.js?v=1.1.0';
 import { mergeProgress, updateRewards } from './progress.js?v=1.0.0';
 import { storageKey, schema, persist, restore, checkpoint, parseBackup } from './storage.js?v=1.2.0';
 
@@ -274,15 +274,20 @@ const updateTheme = gallery.mountTrigger(byId('theme'), {
 });
 
 const reset = byId('new-game-dialog');
-const openReset = GamesChestNewGameDialog.mount(reset, { sharedWindow: true });
+const dealDialog = GamesChestNewGameDialog.mountSolitaire(reset, {
+  pending,
+  onDeal(action) {
+    restart(action === 'replay');
+  },
+});
 const updateNewGame = GamesChestNewGame.mount(byId('new-game-controls'), {
-  startId: 'new-game', dialog: reset,
-  onStart: opener => pending() ? openReset({ opener }) : restart(),
+  startId: 'new-game', optionsId: 'new-game-options', dialog: reset,
+  onOptions: dealDialog.onOptions,
+  onStart: dealDialog.onStart,
 });
 reset.addEventListener('close', () => {
-  // Rotation can hide the opener while the confirmation dialog is open.
+  // Rotation can hide the opener while the dialog is open.
   if (toolbar.inert) GamesChestToolbar.focus(byId('new-game'));
-  if (reset.returnValue === 'restart') restart();
 });
 const refreshToolbar = GamesChestToolbar.mount(toolbar);
 
@@ -299,10 +304,30 @@ byId('play-again').addEventListener('click', () => {
   restart();
 });
 
-function restart() {
-  const next = newMatch();
-  recordResult('interrupted');
+function restart(repeat = false) {
+  const next = repeat ? GamesChestNewGameDialog.replayMatch(game, resume) : newMatch();
+  const nextPreferences = preferences;
+  const nextProgress = structuredClone(progress);
+  if (pending()) nextProgress.results[game.id] = 'interrupted';
+  const progressKey = storageKey + '.progress';
+  try {
+    const previous = localStorage.getItem(progressKey);
+    try {
+      persist(next, nextPreferences, nextProgress, null);
+    } catch (error) {
+      if (previous === null) localStorage.removeItem(progressKey);
+      else localStorage.setItem(progressKey, previous);
+      throw error;
+    }
+  } catch {
+    saveFailed = true;
+    render();
+    return;
+  }
   game = next;
+  preferences = nextPreferences;
+  progress = nextProgress;
+  stats = updateRewards(progress);
   clock.reset();
   drawer.reset();
   commit();
@@ -470,7 +495,7 @@ function render() {
   byId('fullscreen').querySelector('[data-gc-toolbar-label]').textContent = fullscreen ? text.exitFullscreen : text.fullscreen;
   updateTheme(gallery.catalogue.name(preferences.theme, preferences.language), text.theme);
   byId('theme').querySelector('.gc-theme-swatch').dataset.gcPalette = preferences.theme;
-  updateNewGame({ label: text.newGame, confirmStart: pending() });
+  updateNewGame({ label: text.newGame, optionsLabel: GamesChestNewGameDialog.replayLabel(preferences.language), confirmStart: pending() });
   renderHelp({ heading: text.help, closeLabel: text.close });
   const next = themes().find(entry => !entry.available);
   renderProgress({
