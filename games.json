@@ -354,5 +354,25 @@
       "solitaire"
     ],
     "playMode": "solo"
+  },
+  {
+    "id": "ninety-one",
+    "url": "https://games-chest.com/ninety-one/",
+    "pl": "Dziewięćdziesiąt jeden",
+    "en": "Ninety-One",
+    "de": "Einundneunzig",
+    "es": "Noventa y uno",
+    "fr": "Quatre-vingt-onze",
+    "it": "Novantuno",
+    "uk": "Дев’яносто один",
+    "ar": "واحد وتسعون",
+    "hi": "इक्यानवे",
+    "zh-Hans": "九十一",
+    "icon": "ninety-one-icon.png",
+    "categories": [
+      "cards",
+      "solitaire"
+    ],
+    "playMode": "solo"
   }
 ]

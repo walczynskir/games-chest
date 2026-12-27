@@ -1,3 +1,7 @@
+## 1.19.0
+
+- Dziewięćdziesiąt jeden dołącza do kategorii „Karciane” i „Pasjanse”.
+
 ## 1.18.0
 
 - Sir Tommy z łatwiejszym wariantem Lady Betty dołącza do kategorii „Karciane” i „Pasjanse”.
