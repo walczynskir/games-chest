@@ -1,10 +1,10 @@
-import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.31.1-495343508075';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.31.1-495343508075';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.31.1-495343508075';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.31.1-495343508075';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.31.1-495343508075';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.31.1-495343508075';
-import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.31.1-495343508075';
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.32.0-2a6da623b9dd';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.32.0-2a6da623b9dd';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.32.0-2a6da623b9dd';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.32.0-2a6da623b9dd';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.32.0-2a6da623b9dd';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.32.0-2a6da623b9dd';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.32.0-2a6da623b9dd';
 import { cardName, copy } from './strings.js?v=1.0.0';
 import {
   suits, suit, rank, cells, accepts, targets, outcome, finishPlan, deal, move,
@@ -421,9 +421,7 @@ function render() {
   root.dir = preferences.language === 'ar' ? 'rtl' : 'ltr';
   document.title = text.title + ' · Games Chest';
   document.querySelector('meta[name="apple-mobile-web-app-title"]').content = text.title;
-  const manifest = document.querySelector('link[rel="manifest"]');
-  const path = preferences.language === 'pl' ? 'manifest.webmanifest' : 'manifest-' + preferences.language + '.webmanifest';
-  if (manifest.getAttribute('href') !== path) manifest.href = path;
+  GamesChestPwaIdentity.setManifest(preferences.language);
   root.dataset.theme = root.dataset.gcPalette = preferences.contrast ? 'contrast' : preferences.theme;
   if (scenicIds.includes(root.dataset.theme)) root.dataset.scenicReward = root.dataset.theme;
   else delete root.dataset.scenicReward;

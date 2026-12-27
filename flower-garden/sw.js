@@ -1,5 +1,5 @@
-const release = "1.6.1";
-const revision = "5ee77b8210ccc71c7a3f6b21da29f6eab35c380b7befcca38f2d7ff98b825535";
+const release = "1.6.2";
+const revision = "1d3658439ea33b1eba90847d3feeda935af4c2882eee573587cb23b2555ea287";
 const files = [
   "UI-NOTICES.md",
   "credits.html",
@@ -9,6 +9,16 @@ const files = [
   "icon-192.png",
   "icon-512.png",
   "index.html",
+  "install-ar.webmanifest",
+  "install-de.webmanifest",
+  "install-en.webmanifest",
+  "install-es.webmanifest",
+  "install-fr.webmanifest",
+  "install-hi.webmanifest",
+  "install-it.webmanifest",
+  "install-uk.webmanifest",
+  "install-zh-Hans.webmanifest",
+  "install.webmanifest",
   "logo.svg",
   "manifest-ar.webmanifest",
   "manifest-de.webmanifest",
@@ -112,6 +122,7 @@ const files = [
   "vendor/games-chest-ui/progress-overview.css",
   "vendor/games-chest-ui/progress-overview.js",
   "vendor/games-chest-ui/progress-summary.css",
+  "vendor/games-chest-ui/pwa-identity.js",
   "vendor/games-chest-ui/pwa-manifest.js",
   "vendor/games-chest-ui/settings-gear.svg",
   "vendor/games-chest-ui/shared-footer.css",
