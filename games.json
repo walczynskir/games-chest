@@ -374,5 +374,25 @@
       "solitaire"
     ],
     "playMode": "solo"
+  },
+  {
+    "id": "trojaczki",
+    "url": "https://games-chest.com/trojaczki/",
+    "pl": "Trojaczki",
+    "en": "Triplets",
+    "de": "Drillinge",
+    "es": "Tríos",
+    "fr": "Trios",
+    "it": "Terzetti",
+    "uk": "Трійки",
+    "ar": "الثلاثيات",
+    "hi": "तिकड़ियाँ",
+    "zh-Hans": "三连牌",
+    "icon": "trojaczki-icon.png",
+    "categories": [
+      "cards",
+      "solitaire"
+    ],
+    "playMode": "solo"
   }
 ]

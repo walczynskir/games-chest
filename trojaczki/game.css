@@ -1,0 +1,78 @@
+body {
+  margin: 0;
+  background: var(--palette-bg);
+  color: var(--palette-ink);
+  font: 1rem/1.45 system-ui, sans-serif;
+}
+:root[data-large-text] body { font-size: 1.125rem; }
+#brand img { flex: none; border-radius: 20%; }
+.gc-game-page { --gc-page-max-width: 1190px; --gc-page-fullscreen-gap: 8px; }
+#board { background: var(--palette-paper); }
+[data-scenic-reward] #board { background: color-mix(in srgb, var(--palette-paper) 72%, transparent); }
+#log { max-width: 24em; margin: auto; }
+#log { padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+#log li { padding: .5em; border-bottom: 1px solid var(--palette-line); }
+#log [aria-current] { background: var(--palette-wash); font-weight: bold; }
+#new-game-dialog .gc-new-game-dialog__option {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .5em .8em;
+  margin-top: 8px;
+  cursor: pointer;
+}
+.gc-game-page:not([data-gc-page-fullscreen]) #board {
+  height: clamp(400px, min(55vw, 100svh - 260px), 660px);
+}
+@media (orientation: portrait) {
+  .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(510px, 162vw, 985px); }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(310px, 55vw, 420px); }
+}
+
+/* Reserve room for two exposed edges even when a fan becomes shorter. */
+@property --fan-gap { syntax: "<length>"; inherits: true; initial-value: 5px; }
+#felt {
+  --felt-inset: clamp(6px, 1.7vmin, 18px);
+  --fan-gap: clamp(5px, 1.6cqmin, 14px);
+  --gc-slot-ink: var(--palette-ink);
+  --cols: 10;
+  --rows: 2;
+  gap: var(--fan-gap);
+  grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr));
+  border: 1px solid var(--palette-line);
+  box-shadow: inset 0 2px 9px #0002;
+  direction: ltr;
+}
+:is([data-theme="classic"],[data-theme="navy"],[data-scenic-reward]) #felt { --gc-slot-ink: white; }
+#felt > div {
+  --cell: calc((100cqw + var(--fan-gap)) / var(--cols) - var(--fan-gap));
+  --row: calc((100cqh + var(--fan-gap)) / var(--rows) - var(--fan-gap));
+  --gc-grid-card: min(var(--cell), var(--row) / 2.15);
+  --gc-table-card-size: var(--gc-grid-card);
+  height: min(var(--row), 2.7 * var(--gc-grid-card));
+  align-self: center;
+}
+#felt > #collected {
+  grid-area: 1 / -2 / -1 / -1;
+  height: calc(1.48 * var(--gc-grid-card));
+}
+@media (orientation: landscape) {
+  :root:is([data-gc-landscape-controls="left"], :dir(rtl):not([data-gc-landscape-controls])) #felt > #collected {
+    grid-column: 1 / 2;
+  }
+}
+@container gc-solitaire-play (aspect-ratio < 1.55) {
+  #felt { --cols: 7; --rows: 3; }
+}
+@container gc-solitaire-play (aspect-ratio < .91) {
+  #felt { --cols: 5; --rows: 4; }
+  #felt > #collected { grid-row: 4; }
+}
+@container gc-solitaire-play (aspect-ratio < .49) {
+  #felt { --cols: 4; --rows: 5; }
+  #felt > #collected { grid-row: 5; }
+}
+.trojaczki-preview { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2%; padding: 7% 5%; }
+.trojaczki-preview .gc-solitaire-pile { min-height: 100%; }

@@ -1,3 +1,7 @@
+## 1.20.0
+
+- Trojaczki dołączają do kategorii „Karciane” i „Pasjanse”.
+
 ## 1.19.0
 
 - Dziewięćdziesiąt jeden dołącza do kategorii „Karciane” i „Pasjanse”.
