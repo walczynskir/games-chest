@@ -1,10 +1,10 @@
-import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.34.0-93d401e7d39b';
+import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.35.0-2e72a23fcfcb';
 import { mountTable } from './table.js?v=1.0.0';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.34.0-93d401e7d39b';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.34.0-93d401e7d39b';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.34.0-93d401e7d39b';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.34.0-93d401e7d39b';
-import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.34.0-93d401e7d39b';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.35.0-2e72a23fcfcb';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.35.0-2e72a23fcfcb';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.35.0-2e72a23fcfcb';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.35.0-2e72a23fcfcb';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.35.0-2e72a23fcfcb';
 import { copy } from './strings.js?v=1.0.0';
 import { outcome, finishPlan } from './engine.js?v=1.0.0';
 import { newMatch, resume, act, navigate } from './session.js?v=1.0.0';
