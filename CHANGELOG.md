@@ -1,3 +1,7 @@
+## 1.21.0
+
+- Wszystkie 22 gry mają nowe ikony zgodne z nagłówkami gier i oknem „Inne gry”. Pasjanse wyróżnia wspólny granatowo-złoty rewers.
+
 ## 1.20.0
 
 - Trojaczki dołączają do kategorii „Karciane” i „Pasjanse”.

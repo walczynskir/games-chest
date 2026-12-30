@@ -76,7 +76,7 @@ main { padding-block: 1.25rem; }
   text-decoration: none;
 }
 .game:hover { background: #deebdd; text-decoration: underline; }
-.game img { display: block; border-radius: 6px; }
+.game img { display: block; border-radius: 19%; }
 .game-name { align-self: center; font-weight: 650; line-height: 1.25; }
 .game-mode {
   padding: .15rem .55rem;
