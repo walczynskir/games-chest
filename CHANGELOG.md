@@ -1,3 +1,7 @@
+## 1.28.0
+
+- Czternaście gier otwiera się pod własnymi adresami HTTPS. Stare adresy nadal działają. Przy pierwszym wejściu na nową domenę gra sprawdza poprzedni zapis lub proponuje skopiowanie go z tego urządzenia.
+
 ## 1.27.0
 
 - Fundament dołącza do kategorii „Karciane” i „Pasjanse”.
