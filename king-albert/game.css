@@ -1,0 +1,97 @@
+body {
+  margin: 0;
+  background: var(--palette-bg);
+  color: var(--palette-ink);
+  font: 1rem/1.45 system-ui, sans-serif;
+}
+:root[data-large-text] body { font-size: 1.125rem; }
+#help-dialog [data-gc-suit] { display: inline-block; white-space: nowrap; }
+#brand img { flex: none; border-radius: 19%; }
+.gc-game-page { --gc-page-max-width: 1280px; --gc-page-fullscreen-gap: 8px; }
+#board { background: var(--palette-paper); }
+[data-scenic-reward] #board { background: color-mix(in srgb, var(--palette-paper) 72%, transparent); }
+#log { max-width: 24em; margin: auto; }
+#log { padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+#log li { padding: .5em; border-bottom: 1px solid var(--palette-line); }
+#log [aria-current] { background: var(--palette-wash); font-weight: bold; }
+.gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(350px, 52vw, 660px); }
+#felt {
+  --felt-inset: clamp(6px, 1.5vmin, 16px);
+  --gc-slot-ink: var(--guide-ink, var(--palette-ink));
+  border: 1px solid var(--palette-line);
+  box-shadow: inset 0 2px 9px #0002;
+}
+:is([data-theme="classic"],[data-theme="navy"],[data-scenic-reward]) #felt { --guide-ink: white; }
+#table, #columns, #supply, #bases, #reserve {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  gap: var(--space);
+}
+/* One resolved card size for nine columns and a four-card-wide side. */
+#table {
+  --space: clamp(2px, .56cqw, 8px);
+  --gc-grid-cell: calc((100cqw - 14 * var(--space)) / 13);
+  --gc-grid-row: calc((100cqh - 5 * var(--space)) / 1.5);
+  --gc-grid-space: 0px;
+  --rail: calc(4 * var(--gc-grid-card) + 3 * var(--space));
+  direction: ltr;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--rail);
+  gap: calc(3 * var(--space));
+}
+#columns {
+  grid-template: minmax(0, 1fr) / repeat(9, minmax(0, 1fr));
+}
+#supply {
+  align-content: space-evenly;
+  grid-template-rows: var(--gc-grid-card-height) calc(2 * var(--gc-grid-card-height) + var(--space));
+  gap: calc(3 * var(--space));
+}
+#bases, #reserve {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: var(--gc-grid-card-height);
+}
+#reserve {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  position: relative;
+}
+#reserve > div { grid-column: span 2; }
+#reserve > div:nth-child(5) { grid-column: 2 / span 2; }
+#reserve::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  border-top: 1px solid currentColor;
+  color: var(--gc-slot-ink);
+  opacity: .4;
+  top: calc(-1.5 * var(--space));
+}
+@media (orientation: landscape) {
+  [data-gc-landscape-controls="left"] #table { grid-template-columns: var(--rail) minmax(0, 1fr); }
+  [data-gc-landscape-controls="left"] #supply { order: -1; }
+}
+@media (orientation: portrait) {
+  .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(536px, 155vw, 1030px); }
+  #table {
+    --space: clamp(3px, 1cqw, 8px);
+    --gc-grid-cell: calc((100cqw - 6 * var(--space)) / 7);
+    --gc-grid-row: calc((100cqh - 9 * var(--space)) / 2);
+    --gc-grid-space: calc(var(--gc-grid-row) * .38);
+    grid-template: var(--gc-grid-card-height) minmax(0, 1fr) var(--gc-grid-card-height) / minmax(0, 1fr);
+  }
+  #supply { display: contents; }
+  #bases { grid-row: 1; width: var(--rail); justify-self: center; }
+  #reserve { grid-row: 3; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  #reserve > div:nth-child(n) { grid-column: auto; }
+  #columns {
+    grid-row: 2;
+    --remaining: calc(100% - 3 * var(--space) - 2 * var(--gc-grid-card-height));
+    grid-template: calc(var(--gc-grid-card-height) + var(--remaining) * var(--first-share))
+      minmax(0, 1fr) / repeat(10, minmax(0, 1fr));
+    row-gap: calc(3 * var(--space));
+  }
+  #columns > div { grid-column: span 2; }
+  #columns > div:nth-child(6) { grid-column: 2 / span 2; }
+}
+.king-albert-preview { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2%; padding: 6% 5%; }
+.king-albert-preview .gc-solitaire-pile { min-height: 100%; }

@@ -426,5 +426,25 @@
       "solitaire"
     ],
     "playMode": "solo"
+  },
+  {
+    "id": "king-albert",
+    "url": "https://games-chest.com/king-albert/",
+    "pl": "Król Albert",
+    "en": "King Albert",
+    "de": "König Albert",
+    "es": "Rey Alberto",
+    "fr": "Roi Albert",
+    "it": "Re Alberto",
+    "uk": "Король Альберт",
+    "ar": "الملك ألبرت",
+    "hi": "राजा अल्बर्ट",
+    "zh-Hans": "阿尔伯特国王",
+    "icon": "king-albert-v3.png",
+    "categories": [
+      "cards",
+      "solitaire"
+    ],
+    "playMode": "solo"
   }
 ]

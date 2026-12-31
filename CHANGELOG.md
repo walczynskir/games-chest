@@ -1,3 +1,7 @@
+## 1.22.0
+
+- Król Albert dołącza do kategorii „Karciane” i „Pasjanse”.
+
 ## 1.21.0
 
 - Wszystkie 22 gry mają nowe ikony zgodne z nagłówkami gier i oknem „Inne gry”. Pasjanse wyróżnia wspólny granatowo-złoty rewers.
