@@ -6,12 +6,12 @@ import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.38.0
 import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.38.0-8b713c00dcc4';
 import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.38.0-8b713c00dcc4';
 import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.38.0-8b713c00dcc4';
-import { cardName, copy, languages } from './strings.js?v=1.1.1';
+import { cardName, copy, languages } from './strings.js?v=1.9.0';
 import {
   suits, suit, rank, columns, bases, STOCK, WASTE, PASSES, baseSuit, canRecycle,
   deal, move, accepts, targets, collected, outcome, rulesFor, finishPlan,
-} from './engine.js?v=1.1.0';
-import { newMatch, resume, act, navigate, snapshot, validId } from './session.js?v=1.1.0';
+} from './engine.js?v=1.9.0';
+import { newMatch, resume, act, navigate, snapshot, validId } from './session.js?v=1.9.0';
 import { mergeProgress, updateRewards } from './progress.js';
 
 const storageKey = 'grand-solitaire';
@@ -29,7 +29,10 @@ const schema = {
     showClock: value => typeof value === 'boolean',
     undo: value => typeof value === 'boolean',
     rules: value => typeof value?.kingsOnEmpty === 'boolean' &&
-      typeof value.unlimitedPasses === 'boolean' && Object.keys(value).length === 2,
+      typeof value.unlimitedPasses === 'boolean' &&
+      (Object.hasOwn(value, 'easy')
+        ? value.easy === true && !value.kingsOnEmpty && value.unlimitedPasses && Object.keys(value).length === 3
+        : Object.keys(value).length === 2),
   },
   validProgress: data => data && typeof data.results === 'object' && data.results &&
     !Array.isArray(data.results) && Object.entries(data.results).every(([id, value]) =>
@@ -287,17 +290,34 @@ const updateTheme = gallery.mountTrigger(byId('theme'), {
 });
 
 const reset = byId('new-game-dialog');
+const easy = byId('easy-mode');
 const kings = byId('kings-on-empty');
 const unlimited = byId('unlimited-passes');
+// Toggling the preset off restores any choices made in this dialog.
+let customRules;
+function showRules() {
+  const rules = easy.checked ? rulesFor({ easy: true }) : customRules;
+  kings.disabled = unlimited.disabled = easy.checked;
+  kings.checked = rules.kingsOnEmpty;
+  unlimited.checked = rules.unlimitedPasses;
+}
+easy.addEventListener('change', () => {
+  if (easy.checked) customRules = { kingsOnEmpty: kings.checked, unlimitedPasses: unlimited.checked };
+  showRules();
+});
 bindSettingsInfo(reset);
 const dealDialog = GamesChestNewGameDialog.mountSolitaire(reset, {
   pending,
   prepare() {
-    kings.checked = preferences.rules.kingsOnEmpty;
-    unlimited.checked = preferences.rules.unlimitedPasses;
+    easy.checked = preferences.rules.easy === true;
+    customRules = easy.checked ? rulesFor() : preferences.rules;
+    showRules();
   },
   onDeal(action) {
-    restart(action === 'new' ? { kingsOnEmpty: kings.checked, unlimitedPasses: unlimited.checked } : undefined, action === 'replay');
+    const rules = action === 'new' ? rulesFor({
+      easy: easy.checked, kingsOnEmpty: kings.checked, unlimitedPasses: unlimited.checked,
+    }) : undefined;
+    restart(rules, action === 'replay');
   },
 });
 const updateNewGame = GamesChestNewGame.mount(byId('new-game-controls'), {
@@ -536,7 +556,8 @@ function render() {
   toolbar.setAttribute('aria-label', text.title);
   const help = {
     rules: introduction(text),
-    playHelp: text.playHelp + ' ' + (game.rules.kingsOnEmpty ? text.kingsHelp : text.wasteOnly),
+    easyHelp: text.anyCard + ' ' + text.unlimitedHelp,
+    playHelp: text.playHelp + ' ' + (game.rules.easy ? text.anyCard : game.rules.kingsOnEmpty ? text.kingsHelp : text.wasteOnly),
     stockHelp: game.rules.unlimitedPasses ? text.stockHelp : text.stockHelp + ' ' + text.lastPass,
   };
   for (const element of document.querySelectorAll('[data-copy]')) {

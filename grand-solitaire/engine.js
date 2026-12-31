@@ -23,6 +23,8 @@ export function shuffle() {
 }
 
 export function rulesFor(options) {
+  // Keep the original two-field format for deals without the preset.
+  if (options?.easy === true) return { easy: true, kingsOnEmpty: false, unlimitedPasses: true };
   return {
     kingsOnEmpty: options?.kingsOnEmpty === true,
     unlimitedPasses: options?.unlimitedPasses === true,
@@ -57,7 +59,7 @@ export function accepts({ piles, rules }, from, to) {
   if (card === undefined) return false;
   if (bases.includes(to)) return suit(card) === baseSuit(to) && rank(card) === piles[to].length + 1;
   const onto = piles[to].at(-1);
-  if (onto === undefined) return from === WASTE || (rules.kingsOnEmpty && rank(card) === 13);
+  if (onto === undefined) return from === WASTE || rules.easy === true || (rules.kingsOnEmpty && rank(card) === 13);
   return suit(card) === suit(onto) && rank(card) + 1 === rank(onto);
 }
 
@@ -98,7 +100,7 @@ export function outcome(game) {
   for (const from of sources) {
     for (const to of targets(game, from)) {
       if (from === WASTE || bases.includes(to)) return null;
-      // Shifting a lone king to another empty column uncovers nothing.
+      // Shifting a lone card to another empty column uncovers nothing.
       if (!piles[to].length && piles[from].length === 1) continue;
       if (piles[from].at(-2) % 52 !== piles[to].at(-1) % 52) return null;
     }
