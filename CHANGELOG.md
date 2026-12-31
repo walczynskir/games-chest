@@ -1,3 +1,7 @@
+## 1.23.0
+
+- Wieczny Tułacz dołącza do kategorii „Karciane” i „Pasjanse”.
+
 ## 1.22.0
 
 - Król Albert dołącza do kategorii „Karciane” i „Pasjanse”.
