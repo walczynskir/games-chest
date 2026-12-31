@@ -6,7 +6,7 @@ body {
 }
 :root[data-large-text] body { font-size: 1.125rem; }
 #brand img { flex: none; border-radius: 19%; }
-.gc-game-page { --gc-page-max-width: 1190px; --gc-page-fullscreen-gap: 8px; }
+.gc-game-page { --gc-page-max-width: 1400px; --gc-page-fullscreen-gap: 8px; }
 #board { background: var(--palette-paper); }
 [data-scenic-reward] #board { background: color-mix(in srgb, var(--palette-paper) 72%, transparent); }
 #log { max-width: 24em; margin: auto; }
@@ -37,8 +37,9 @@ body {
   --felt-inset: clamp(5px, 1.6vmin, 16px);
   --fan-gap: clamp(3px, 1.6cqmin, 14px);
   --gc-slot-ink: var(--palette-ink);
-  --cols: 9;
-  --rows: 2;
+  --cols: 6;
+  --rows: 3;
+  --fan-width: 2.26;
   gap: var(--fan-gap);
   grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
   border: 1px solid var(--palette-line);
@@ -46,10 +47,11 @@ body {
 }
 :is([data-theme="classic"],[data-theme="navy"],[data-scenic-reward]) #felt { --gc-slot-ink: white; }
 #columns, #supply {
-  /* Resolve both dimensions against the same felt. Each fan has at most two edges. */
-  --gc-grid-cell: calc((100cqw - (var(--cols) + 2) * var(--fan-gap) - 1px) / (var(--cols) + 2));
+  /* Reserve two columns of upright foundations and the divider. */
+  --usable: calc(100cqw - (var(--cols) + 2) * var(--fan-gap) - 1px);
   --row: calc((100cqh + var(--fan-gap)) / var(--rows) - var(--fan-gap));
-  --gc-grid-card: min(var(--gc-grid-cell), var(--row) / 2.16, (100cqh - 44px - 2 * var(--fan-gap)) / 2.96);
+  --gc-grid-card: min(var(--usable) / (var(--cols) * var(--fan-width) + 2),
+    var(--row) / 1.65, (100cqh - 44px - 2 * var(--fan-gap)) / 2.96);
   display: grid;
   gap: var(--fan-gap);
   min-height: 0;
@@ -58,9 +60,20 @@ body {
 #columns {
   grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr));
 }
-#columns > div {
-  align-self: center;
-  height: min(var(--row), 2.6 * var(--gc-grid-card));
+/* Keep the active card upright. The two exposed indices lean away from it.
+   Size the hit areas and the faces together, including during a drag. */
+#columns .gc-solitaire-slot {
+  --gc-slot-size: var(--gc-table-card-size);
+}
+:is(#columns, .trojlistki-preview) .gc-solitaire-slot {
+  --gc-slot-stride: min(.68 * var(--gc-slot-size), (100cqw - 1.13 * var(--gc-slot-size)) / 2);
+  --gc-card-exposed: calc(.89 * var(--gc-slot-stride));
+  --back: calc(var(--gc-units) - var(--gc-offset));
+  top: calc((100% - 1.48 * var(--gc-slot-size)) / 2);
+  left: calc((100% - var(--gc-slot-size)) / 2 +
+    (var(--gc-offset) - var(--gc-units) / 2) * var(--gc-slot-stride) +
+    var(--gc-units) * .03 * var(--gc-slot-size));
+  rotate: calc(-5deg * var(--back));
 }
 #supply {
   margin: 0;
@@ -117,15 +130,19 @@ body[data-gc-page-orientation="landscape"] {
     padding-inline: 0 var(--fan-gap);
   }
 }
-@container gc-solitaire-play (aspect-ratio < 1.78) {
-  #felt { --cols: 6; --rows: 3; }
+@container gc-solitaire-play (width > 1050px) {
+  #felt { --fan-width: 1.95; }
+}
+@container gc-solitaire-play (aspect-ratio < 1.65) {
+  #felt { --cols: 5; --rows: 4; }
+  #columns > :nth-child(16) { grid-column-start: 2; }
 }
 body[data-gc-page-orientation="portrait"] {
-  #felt { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+  #felt { --cols: 3; --rows: 6; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+  #columns > :nth-child(16) { grid-column-start: auto; }
   #columns, #supply {
     --gc-grid-cell: calc((100cqw + var(--fan-gap)) / var(--cols) - var(--fan-gap));
-    --gc-grid-card: min(var(--gc-grid-cell), (100cqh - (var(--rows) + 1) * var(--fan-gap) - 1px) / (var(--rows) * 2.16 + 1.48));
-    --row: calc((100cqh - var(--gc-grid-card-height) - (var(--rows) + 1) * var(--fan-gap) - 1px) / var(--rows));
+    --gc-grid-card: min(var(--gc-grid-cell) / var(--fan-width), (100cqh - (var(--rows) + 1) * var(--fan-gap) - 1px) / (var(--rows) * 1.65 + 1.48));
   }
   #supply {
     grid-template: auto / auto max(44px, var(--gc-grid-card));
@@ -136,9 +153,10 @@ body[data-gc-page-orientation="portrait"] {
   }
   #bases { grid-template: var(--gc-grid-card-height) / repeat(4, var(--gc-grid-card)); }
 }
-@container gc-solitaire-play (aspect-ratio < .74) {
-  body[data-gc-page-orientation="portrait"] #felt { --cols: 5; --rows: 4; }
-  body[data-gc-page-orientation="portrait"] #columns > :nth-child(16) { grid-column-start: 2; }
+@container gc-solitaire-play (aspect-ratio > .86) {
+  body[data-gc-page-orientation="portrait"] #felt { --cols: 4; --rows: 5; }
 }
-.trojlistki-preview { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2%; padding: 7% 5%; }
-.trojlistki-preview .gc-solitaire-pile { min-height: 100%; }
+.trojlistki-preview { display: grid; grid-template: repeat(2, 1fr) / repeat(3, 1fr); gap: 4%; padding: 5%; }
+.trojlistki-preview [data-gc-spread="right"] > .gc-solitaire-slot {
+  --gc-slot-size: min(44cqw, 60cqh);
+}

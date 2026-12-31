@@ -5,15 +5,15 @@ import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.41.0
 import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.41.0-bb26a2408519';
 import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.41.0-bb26a2408519';
 import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.41.0-bb26a2408519';
-import { cardName, copy, languages } from './strings.js?v=1.0.0';
+import { cardName, copy, languages } from './strings.js?v=1.0.1';
 import {
   suits, suit, rank, columns, bases, REDEAL, PASSES, baseSuit, canRedeal, shuffle, remaining,
   deal, move, accepts, targets, collected, outcome, finishPlan,
-} from './engine.js?v=1.0.0';
-import { newMatch, resume, act, navigate } from './session.js?v=1.0.0';
-import { mergeProgress, updateRewards } from './progress.js?v=1.0.0';
+} from './engine.js?v=1.0.1';
+import { newMatch, resume, act, navigate } from './session.js?v=1.0.1';
+import { mergeProgress, updateRewards } from './progress.js?v=1.0.1';
 
-import { openStorage, storageKey } from './storage.js?v=1.0.0';
+import { openStorage, storageKey } from './storage.js?v=1.0.1';
 const byId = id => document.getElementById(id);
 const root = document.documentElement;
 const page = byId('game-page');
@@ -128,7 +128,7 @@ function preview(entry) {
   scene.dir = 'ltr';
   for (const ids of [[38, 35, 34], [17, 15, 14], [21, 12, 11], [26, 44, 43], [18, 19, 20], [8, 24, 23]]) {
     const pile = document.createElement('span');
-    GamesChestSolitaireLayout.renderPile(pile, { cards: ids.map(card), label: labels().column });
+    GamesChestSolitaireLayout.renderPile(pile, { direction: 'right', cards: ids.map(card), label: labels().column });
     scene.append(pile);
   }
   return scene;
@@ -184,7 +184,7 @@ new MutationObserver(records => {
     const below = target.previousElementSibling;
     if (!below || !target.isConnected) continue;
     const i = Number(target.parentElement.dataset.pile);
-    const edge = target.hasAttribute('data-gc-stack-lifted') ? 'center' : 'top';
+    const edge = target.hasAttribute('data-gc-stack-lifted') ? 'center' : 'left';
     below.replaceChildren(GamesChestPlayingCard.face(card(game.piles[i].at(-2)), 'solitaire', { edge }));
   }
 }).observe(felt, { subtree: true, attributeFilter: ['data-gc-stack-lifted'] });
@@ -222,6 +222,7 @@ function draw() {
     GamesChestSolitaireLayout.renderPile(hosts[i], {
       preview: column ? columnView : undefined,
       kind: column ? 'tableau' : 'foundation',
+      direction: column ? 'right' : 'stack',
       cards: (column ? pile : pile.slice(-1)).map(card),
       count: pile.length, label, showCount: foundation && !!pile.length,
       marker: foundation ? 'A' + symbol : '',

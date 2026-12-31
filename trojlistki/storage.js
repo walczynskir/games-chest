@@ -1,8 +1,8 @@
 import { createClockStore } from './vendor/games-chest-ui/game-clock.js?v=1.41.0-bb26a2408519';
-import { validId, snapshot } from './session.js?v=1.0.0';
-import { languages } from './strings.js?v=1.0.0';
-import { rulesFor } from './engine.js?v=1.0.0';
-import { mergeProgress } from './progress.js?v=1.0.0';
+import { validId, snapshot } from './session.js?v=1.0.1';
+import { languages } from './strings.js?v=1.0.1';
+import { rulesFor } from './engine.js?v=1.0.1';
+import { mergeProgress } from './progress.js?v=1.0.1';
 
 export const storageKey = 'trojlistki';
 const progressKey = storageKey + '.progress';
