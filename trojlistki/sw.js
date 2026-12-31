@@ -1,5 +1,5 @@
-const release = "1.0.1";
-const revision = "54e5432c0124bb058b7dbc668471c27308047af6888d9551f8765395c89f4022";
+const release = "1.1.0";
+const revision = "7bf2f657320a63c32da013738bd4f26d3ec5189af9ddc59afd11a19b2730523f";
 const files = [
   "UI-NOTICES.md",
   "apple-touch-icon.png",
@@ -39,6 +39,13 @@ const files = [
   "vendor/games-chest-ui/card-pile.js",
   "vendor/games-chest-ui/card-stack.css",
   "vendor/games-chest-ui/card-stack.js",
+  "vendor/games-chest-ui/chest-coin-obverse.png",
+  "vendor/games-chest-ui/chest-coin-reverse.png",
+  "vendor/games-chest-ui/chest-coin.svg",
+  "vendor/games-chest-ui/chest-coins-game.js",
+  "vendor/games-chest-ui/chest-coins-view.js",
+  "vendor/games-chest-ui/chest-coins.css",
+  "vendor/games-chest-ui/chest-coins.js",
   "vendor/games-chest-ui/classic-control-borders.css",
   "vendor/games-chest-ui/contrast-control.css",
   "vendor/games-chest-ui/copper-portrait.webp",
@@ -95,17 +102,20 @@ const files = [
   "vendor/games-chest-ui/games-chest/fifteen-puzzle-v3.png",
   "vendor/games-chest-ui/games-chest/flower-garden-icon.png",
   "vendor/games-chest-ui/games-chest/flower-garden-v3.png",
+  "vendor/games-chest-ui/games-chest/fundament-v3.png",
   "vendor/games-chest-ui/games-chest/games.json",
   "vendor/games-chest-ui/games-chest/garibaldka-icon.png",
   "vendor/games-chest-ui/games-chest/garibaldka-v3.png",
   "vendor/games-chest-ui/games-chest/gomoku-icon.png",
   "vendor/games-chest-ui/games-chest/grand-solitaire-icon.png",
   "vendor/games-chest-ui/games-chest/grand-solitaire-v3.png",
+  "vendor/games-chest-ui/games-chest/joker-solitaire-v3.png",
   "vendor/games-chest-ui/games-chest/kierki-icon.png",
   "vendor/games-chest-ui/games-chest/kierki-v3.png",
   "vendor/games-chest-ui/games-chest/king-albert-v3.png",
   "vendor/games-chest-ui/games-chest/klondike-icon.png",
   "vendor/games-chest-ui/games-chest/klondike-v3.png",
+  "vendor/games-chest-ui/games-chest/metternich-v3.png",
   "vendor/games-chest-ui/games-chest/monte-carlo-icon.png",
   "vendor/games-chest-ui/games-chest/monte-carlo-v3.png",
   "vendor/games-chest-ui/games-chest/ninety-one-v3.png",

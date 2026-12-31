@@ -1,10 +1,10 @@
-import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.44.0-f33b3870163a';
+import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.47.0-f63d7ffc3d5a';
 import { mountBoard } from './board.js';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.44.0-f33b3870163a';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.44.0-f33b3870163a';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.44.0-f33b3870163a';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.44.0-f33b3870163a';
-import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.44.0-f33b3870163a';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.47.0-f63d7ffc3d5a';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.47.0-f63d7ffc3d5a';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.47.0-f63d7ffc3d5a';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.47.0-f63d7ffc3d5a';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.47.0-f63d7ffc3d5a';
 import { cardName, copy, languages } from './strings.js';
 import {
   suits, suit, rank, BASE, STOCK, deal, move, outcome, finishPlan,
@@ -195,6 +195,7 @@ function restart(rules = preferences.rules, repeat = false) {
     return;
   }
   game = next;
+  previousCountGC = coinCount();
   preferences = nextPreferences;
   progress = nextProgress;
   stats = updateRewards(progress);
@@ -204,11 +205,21 @@ function restart(rules = preferences.rules, repeat = false) {
   layout.deal();
 }
 
-function commit() {
+function coinCount() { return game.piles[BASE].length; }
+let previousCountGC = coinCount();
+
+function commit(live = false) {
   layout.reset();
   const result = outcome(game);
   if (game.moves.length) clock.start();
   if (result) clock.finish();
+  const progressGC = coinCount();
+  const milestoneGC = 26;
+  if (live && (result === 'won' || (previousCountGC < milestoneGC && progressGC >= milestoneGC))) {
+    const receipt = JSON.stringify([game.cards, game.variant, game.rules]);
+    window.GamesChestCoins?.submit(receipt, { progress:progressGC, won:result === 'won' });
+  }
+  previousCountGC = progressGC;
   recordResult(result);
   save();
   render();
@@ -233,7 +244,7 @@ function transition(from, to, mode, origins) {
       act(game, source, target);
     }
   }
-  const result = commit();
+  const result = commit(mode === 'move');
   if (mode === 'move' && !result) layout.focus(from);
   const target = topCard(to);
   for (const flight of flights) {
@@ -470,3 +481,16 @@ if ('serviceWorker' in navigator) {
     console.warn('Games Chest: could not register the service worker.');
   });
 }
+
+window.GamesChestCoins?.configure({
+  sky:()=>themes().find(entry=>entry.id==='starry-sky'),
+  saved:()=>JSON.parse(localStorage.getItem(storageKey+'.progress'))?.unlocked?.includes('starry-sky'),
+  grant() {
+    if (!progress.unlocked.includes('starry-sky')) {
+      progress.unlocked.push('starry-sky');
+      save();
+    }
+  },
+  use:()=>changePreferences({theme:'starry-sky',contrast:false}),
+  units:()=>labels().bases || labels().base
+});

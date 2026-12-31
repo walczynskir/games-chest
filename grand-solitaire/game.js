@@ -1,11 +1,11 @@
-import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.38.0-8b713c00dcc4';
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.47.0-f63d7ffc3d5a';
 import { migrateSave } from './migration.js';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.38.0-8b713c00dcc4';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.38.0-8b713c00dcc4';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.38.0-8b713c00dcc4';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.38.0-8b713c00dcc4';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.38.0-8b713c00dcc4';
-import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.38.0-8b713c00dcc4';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.47.0-f63d7ffc3d5a';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.47.0-f63d7ffc3d5a';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.47.0-f63d7ffc3d5a';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.47.0-f63d7ffc3d5a';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.47.0-f63d7ffc3d5a';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.47.0-f63d7ffc3d5a';
 import { cardName, copy, languages } from './strings.js?v=1.9.0';
 import {
   suits, suit, rank, columns, bases, STOCK, WASTE, PASSES, baseSuit, canRecycle,
@@ -366,6 +366,7 @@ function restart(rules = preferences.rules, repeat = false) {
     return;
   }
   game = next;
+  previousCountGC = coinCount();
   preferences = nextPreferences;
   progress = nextProgress;
   stats = updateRewards(progress);
@@ -381,12 +382,22 @@ function showDeal() {
   });
 }
 
-function commit() {
+function coinCount() { return collected(game); }
+let previousCountGC = coinCount();
+
+function commit(live = false) {
   stack.reset();
   selected = null;
   const result = outcome(game);
   if (game.moves.length) clock.start();
   if (result) clock.finish();
+  const progressGC = coinCount();
+  const milestoneGC = 52;
+  if (live && (result === 'won' || (previousCountGC < milestoneGC && progressGC >= milestoneGC))) {
+    const receipt = JSON.stringify([game.cards, game.variant, game.rules]);
+    window.GamesChestCoins?.submit(receipt, { progress:progressGC, won:result === 'won' });
+  }
+  previousCountGC = progressGC;
   recordResult(result);
   save();
   render();
@@ -426,7 +437,7 @@ function finishIfClear(trigger) {
     act(game, from, to);
   }
 
-  const result = commit();
+  const result = commit(true);
   motion.playSolitaire(flights.map(flight => ({ ...flight, to: topCard(flight.to) })), 'move', {
     result, onWin: () => GameVictory(true, labels().win, felt),
   });
@@ -444,7 +455,7 @@ function transition(from, to, mode, origins) {
   if (mode === 'move' && finishIfClear({ start, to, id: game.piles[to].at(-1) })) return;
   const coversWaste = to === WASTE && topCard(to).querySelector('.gc-playing-card');
   const under = bases.includes(to) || coversWaste ? motion.capture(topCard(to)) : null;
-  const result = commit();
+  const result = commit(mode === 'move');
   lastFocus = topCard(to);
   if (mode === 'move' && result !== 'lost') focusCard(turn ? STOCK : to);
   motion.playSolitaire([{ from: start, to: topCard(to), flip: turn, under }], mode, {
@@ -684,3 +695,16 @@ if ('serviceWorker' in navigator) {
     console.warn('Games Chest: could not register the service worker.');
   });
 }
+
+window.GamesChestCoins?.configure({
+  sky:()=>themes().find(entry=>entry.id==='starry-sky'),
+  saved:()=>JSON.parse(localStorage.getItem(storageKey+'.progress'))?.unlocked?.includes('starry-sky'),
+  grant() {
+    if (!progress.unlocked.includes('starry-sky')) {
+      progress.unlocked.push('starry-sky');
+      save();
+    }
+  },
+  use:()=>changePreferences({theme:'starry-sky',contrast:false}),
+  units:()=>labels().bases || labels().base
+});

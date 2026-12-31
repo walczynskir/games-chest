@@ -1,5 +1,5 @@
-const release = "1.0.0";
-const revision = "6a35eb8576e20c514a0dd4b11fe8fe179a25c2982d8b258885175d508fa47072";
+const release = "1.1.0";
+const revision = "7c04cff662433dbc4d4bb016109167001e5f46eb723fa43084efaa5dab820aba";
 const files = [
   "UI-NOTICES.md",
   "apple-touch-icon.png",
@@ -40,6 +40,13 @@ const files = [
   "vendor/games-chest-ui/card-pile.js",
   "vendor/games-chest-ui/card-stack.css",
   "vendor/games-chest-ui/card-stack.js",
+  "vendor/games-chest-ui/chest-coin-obverse.png",
+  "vendor/games-chest-ui/chest-coin-reverse.png",
+  "vendor/games-chest-ui/chest-coin.svg",
+  "vendor/games-chest-ui/chest-coins-game.js",
+  "vendor/games-chest-ui/chest-coins-view.js",
+  "vendor/games-chest-ui/chest-coins.css",
+  "vendor/games-chest-ui/chest-coins.js",
   "vendor/games-chest-ui/classic-control-borders.css",
   "vendor/games-chest-ui/contrast-control.css",
   "vendor/games-chest-ui/copper-portrait.webp",

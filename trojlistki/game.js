@@ -1,10 +1,10 @@
-import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.41.0-bb26a2408519';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.41.0-bb26a2408519';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.41.0-bb26a2408519';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.41.0-bb26a2408519';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.41.0-bb26a2408519';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.41.0-bb26a2408519';
-import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.41.0-bb26a2408519';
+import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.47.0-f63d7ffc3d5a';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.47.0-f63d7ffc3d5a';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.47.0-f63d7ffc3d5a';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.47.0-f63d7ffc3d5a';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.47.0-f63d7ffc3d5a';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.47.0-f63d7ffc3d5a';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.47.0-f63d7ffc3d5a';
 import { cardName, copy, languages } from './strings.js?v=1.0.1';
 import {
   suits, suit, rank, columns, bases, REDEAL, PASSES, baseSuit, canRedeal, shuffle, remaining,
@@ -313,6 +313,7 @@ function restart(rules = preferences.rules, repeat = false) {
     return;
   }
   game = next;
+  previousCountGC = coinCount();
   preferences = nextPreferences;
   progress = nextProgress;
   stats = updateRewards(progress);
@@ -326,12 +327,22 @@ function showDeal() {
   return motion.dealSolitaire({ groups: [byId('columns')] });
 }
 
-function commit() {
+function coinCount() { return collected(game); }
+let previousCountGC = coinCount();
+
+function commit(live = false) {
   stack.reset();
   selected = null;
   const result = outcome(game);
   if (game.moves.length) clock.start();
   if (result) clock.finish();
+  const progressGC = coinCount();
+  const milestoneGC = 26;
+  if (live && (result === 'won' || (previousCountGC < milestoneGC && progressGC >= milestoneGC))) {
+    const receipt = JSON.stringify([game.cards, game.variant, game.rules]);
+    window.GamesChestCoins?.submit(receipt, { progress:progressGC, won:result === 'won' });
+  }
+  previousCountGC = progressGC;
   recordResult(result);
   save();
   render();
@@ -363,7 +374,7 @@ function finishIfClear(trigger) {
     act(game, from, to);
   }
 
-  const result = commit();
+  const result = commit(true);
   motion.playSolitaire(flights.map(flight => ({ ...flight, to: topCard(flight.to) })), 'move', {
     result, onWin: () => GameVictory(true, labels().win, felt),
   });
@@ -378,7 +389,7 @@ function showLoss() {
 
 function transition(from, to, mode, origins) {
   if (from === REDEAL || to === REDEAL) {
-    const result = commit();
+    const result = commit(mode === 'move');
     const current = game, position = game.cursor;
     if (mode === 'move') (redeal.disabled ? felt.querySelector('[data-gc-stack-source]') : redeal)?.focus({ preventScroll: true });
     showDeal().then(() => {
@@ -391,7 +402,7 @@ function transition(from, to, mode, origins) {
   const start = origins?.[0] ?? motion.capture(topCard(from));
   if (mode === 'move' && finishIfClear({ start, to, id: game.piles[to].at(-1) })) return;
   const under = bases.includes(to) ? motion.capture(topCard(to)) : null;
-  const result = commit();
+  const result = commit(mode === 'move');
   lastFocus = topCard(to);
   if (mode === 'move' && !result) {
     if (!redeal.disabled) redeal.focus({ preventScroll: true });
@@ -626,3 +637,16 @@ if ('serviceWorker' in navigator) {
     console.warn('Games Chest: could not register the service worker.');
   });
 }
+
+window.GamesChestCoins?.configure({
+  sky:()=>themes().find(entry=>entry.id==='starry-sky'),
+  saved:()=>JSON.parse(localStorage.getItem(storageKey+'.progress'))?.unlocked?.includes('starry-sky'),
+  grant() {
+    if (!progress.unlocked.includes('starry-sky')) {
+      progress.unlocked.push('starry-sky');
+      save();
+    }
+  },
+  use:()=>changePreferences({theme:'starry-sky',contrast:false}),
+  units:()=>labels().bases || labels().base
+});

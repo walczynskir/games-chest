@@ -1,5 +1,5 @@
-const release = "1.0.1";
-const revision = "6298b9c6d4548eb4c9bb3b0c6d27638a0bc929ac14218c7fac755f6b0958ad05";
+const release = "1.1.0";
+const revision = "64d2c2c7466cfb33c762edf9b61ebe1a47d7ffce95070bc0d125c1ad673ae6cb";
 const files = [
   "UI-NOTICES.md",
   "apple-touch-icon.png",
@@ -39,6 +39,13 @@ const files = [
   "vendor/games-chest-ui/card-pile.js",
   "vendor/games-chest-ui/card-stack.css",
   "vendor/games-chest-ui/card-stack.js",
+  "vendor/games-chest-ui/chest-coin-obverse.png",
+  "vendor/games-chest-ui/chest-coin-reverse.png",
+  "vendor/games-chest-ui/chest-coin.svg",
+  "vendor/games-chest-ui/chest-coins-game.js",
+  "vendor/games-chest-ui/chest-coins-view.js",
+  "vendor/games-chest-ui/chest-coins.css",
+  "vendor/games-chest-ui/chest-coins.js",
   "vendor/games-chest-ui/classic-control-borders.css",
   "vendor/games-chest-ui/contrast-control.css",
   "vendor/games-chest-ui/copper-portrait.webp",
@@ -95,6 +102,7 @@ const files = [
   "vendor/games-chest-ui/games-chest/fifteen-puzzle-v3.png",
   "vendor/games-chest-ui/games-chest/flower-garden-icon.png",
   "vendor/games-chest-ui/games-chest/flower-garden-v3.png",
+  "vendor/games-chest-ui/games-chest/fundament-v3.png",
   "vendor/games-chest-ui/games-chest/games.json",
   "vendor/games-chest-ui/games-chest/garibaldka-icon.png",
   "vendor/games-chest-ui/games-chest/garibaldka-v3.png",
