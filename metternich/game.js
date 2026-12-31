@@ -1,10 +1,10 @@
-import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.47.0-f63d7ffc3d5a';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.47.0-f63d7ffc3d5a';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.47.0-f63d7ffc3d5a';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.47.0-f63d7ffc3d5a';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.47.0-f63d7ffc3d5a';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.47.0-f63d7ffc3d5a';
-import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.47.0-f63d7ffc3d5a';
+import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.49.0-504ced2603ab';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.49.0-504ced2603ab';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.49.0-504ced2603ab';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.49.0-504ced2603ab';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.49.0-504ced2603ab';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.49.0-504ced2603ab';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.49.0-504ced2603ab';
 import { cardName, copy } from './strings.js?v=1.0.0';
 import {
   suits, suit, rank, columns, BASE, STOCK, WASTE, PASSES, required, canRecycle, canDraw,
@@ -182,18 +182,6 @@ const columnView = mountCardPileViewer({
   id: 'column-view', labels, beforeOpen: () => stack.reset(),
   restoreFocus: host => focusCard(hosts.indexOf(host)),
 });
-
-// A column has a real button per card. While its end is lifted, let the
-// shared renderer show the whole card underneath instead of just its index.
-new MutationObserver(records => {
-  for (const { target } of records) {
-    const below = target.previousElementSibling;
-    if (!below || !target.isConnected) continue;
-    const pile = game.piles[Number(target.parentElement.dataset.pile)];
-    const edge = target.hasAttribute('data-gc-stack-lifted') ? 'center' : 'top';
-    below.replaceChildren(GamesChestPlayingCard.face(card(pile.at(-2)), 'solitaire', { edge }));
-  }
-}).observe(byId('columns'), { subtree: true, attributeFilter: ['data-gc-stack-lifted'] });
 
 function draw() {
   const text = labels();

@@ -1,5 +1,5 @@
-const release = "1.8.0";
-const revision = "6149036afd5d756a1d1e0d31f01244b6393ed36143d522f2a5d03f80fcbd23be";
+const release = "1.9.0";
+const revision = "35c34b21263eb95159dad607f5dd984a9014405fa50d3f2a987a30ba931b7336";
 const files = [
   "UI-NOTICES.md",
   "apple-touch-icon.png",
@@ -165,6 +165,7 @@ const files = [
   "vendor/games-chest-ui/progress-summary.css",
   "vendor/games-chest-ui/pwa-identity.js",
   "vendor/games-chest-ui/pwa-manifest.js",
+  "vendor/games-chest-ui/save-transfer.html",
   "vendor/games-chest-ui/settings-gear.svg",
   "vendor/games-chest-ui/shared-footer.css",
   "vendor/games-chest-ui/shared-footer.js",

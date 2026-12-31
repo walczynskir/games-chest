@@ -218,8 +218,10 @@
         choose(entry.id);
       };
       row.append(button);
-      if (isLocked && entry.reward?.action) {
-        const { label, open } = entry.reward.action;
+      const offerAction = entry.reward?.action ?? (catalogueSlot(entry, entries) === 'starry-sky'
+        ? window.GamesChestCoins?.offer() : undefined);
+      if (isLocked && offerAction) {
+        const { label, open } = offerAction;
         const offer = text('button', name + ' · ' + label, 'gc-dialog-button gc-gallery-offer');
         offer.type = 'button';
         offer.onclick = () => {

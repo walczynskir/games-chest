@@ -12,6 +12,7 @@ const labels = {
   hi:['केवल इस डिवाइस पर इस खेल में। बैकअप में GC शामिल नहीं हैं।','शेष राशि उपलब्ध नहीं है','पूरा खेल','जीत','मुफ़्त','अनलॉक करें','रद्द करें','बंद करें','इस्तेमाल करें','सक्रिय','हाल के बदलाव','सिक्के के फ़्रेम','बिना फ़्रेम','पन्ना','आधी रात','अभी {n} और कमाएँ','राशि बदल गई है। कीमत फिर जाँचें।','पड़ाव','हल','हाथ'],
   'zh-Hans':['仅限本设备上的此游戏。备份不包含 GC 余额。','余额不可用','完成对局','获胜','免费','解锁','取消','关闭','使用','使用中','最近变动','硬币边框','无边框','翡翠','午夜','还需 {n}','余额已变动，请重新确认价格。','里程碑','解题','牌局']
 };
+export const coinLabels = language => labels[language] || labels.en;
 function element(tag, name, text) {
   const node = document.createElement(tag);
   if (name) node.className = name;
@@ -41,6 +42,7 @@ export function mountCoinView({progress, wallet, read, refresh, freeSky, applySk
   const local = element('small');
   const earnings = element('div','gc-coins-rules');
   const store = element('div','gc-coins-store');
+  const conversion = element('div','gc-coins-store');
   const notice = element('p');
   notice.setAttribute('role','status');
   const frames = element('details'), history = element('details');
@@ -52,7 +54,7 @@ export function mountCoinView({progress, wallet, read, refresh, freeSky, applySk
   const content = element('div');
   content.append(heading,amount,local);
   title.append(reverse,content);
-  card.append(title,earnings,store,frames,history,notice);
+  card.append(title,earnings,store,conversion,frames,history,notice);
   progress.querySelector('.gc-progress-overview__reward-status').after(card);
   const counter = element('span','gc-coins-counter');
   const value = element('bdi');
@@ -90,10 +92,10 @@ export function mountCoinView({progress, wallet, read, refresh, freeSky, applySk
     busy = true;
     accept.disabled = true;
     try {
-      const result = await wallet.commit({...change,freeSky});
+      const result = await wallet.commit({...change,freeSky,canExchange:()=>read().chips?.enabled});
       refresh(result.account);
       notice.textContent = result.outcome === 'stale' ? copy()[16] :
-        change.buy ? names()[change.buy] + ' ✓' : '';
+        change.exchange ? names().chips + ' ✓' : change.buy ? names()[change.buy] + ' ✓' : '';
     } catch {
       refresh(null);
       notice.textContent = copy()[1];
@@ -106,7 +108,7 @@ export function mountCoinView({progress, wallet, read, refresh, freeSky, applySk
   function copy() { return labels[read().language] || labels.en; }
   function names() {
     const t = copy();
-    return {match:t[2],win:t[3],milestone:t[17],solve:t[18],hand:t[19],
+    return {chips:read().chips?.label,match:t[2],win:t[3],milestone:t[17],solve:t[18],hand:t[19],
       plain:t[12],emerald:t[13],midnight:t[14],sky:read().sky?.name};
   }
   const number = n => new Intl.NumberFormat(read().language).format(n);
@@ -145,7 +147,7 @@ export function mountCoinView({progress, wallet, read, refresh, freeSky, applySk
   let previous;
   function render() {
     const {account,sky,rules} = read();
-    const key = JSON.stringify([read().language, account?.revision, sky, rules]);
+    const key = JSON.stringify([read().language, account?.revision, sky, rules, read().chips]);
     if (previous === key) return {node:counter, label:'Chest Coins · '+amount.textContent};
     previous = key;
     const t = copy(), labels = names();
@@ -163,6 +165,23 @@ export function mountCoinView({progress, wallet, read, refresh, freeSky, applySk
     store.hidden = !sky || !account;
     history.hidden = !account?.recent.length;
     frames.hidden = !account;
+    conversion.replaceChildren();
+    const chips = read().chips;
+    conversion.hidden = !account || !chips;
+    if (chips && account) {
+      const offer = button(gc(200)+' → '+number(200)+' '+chips.label, opener=>{
+        if (busy || confirm.open) return;
+        pending = {exchange:true, expected:account.balance, revision:account.revision};
+        description.replaceChildren(element('bdi','',gc(account.balance)+' → '+gc(account.balance-200)),
+          element('bdi','',chips.label+' · '+number(chips.reserve)+' → '+number(chips.reserve+200)));
+        cancel.textContent=t[6];
+        accept.textContent=chips.label+' +'+number(200);
+        ask({opener, heading:'Chest Coins · '+read().gameName, closeLabel:t[7]});
+      });
+      offer.dataset.item = 'chips';
+      offer.disabled = !chips.enabled || account.balance < 200;
+      conversion.append(offer);
+    }
     if (account) {
       const focused = card.contains(document.activeElement) && document.activeElement.dataset.item;
       if (sky) {
@@ -196,13 +215,14 @@ export function mountCoinView({progress, wallet, read, refresh, freeSky, applySk
 // The game owns a durable pending queue. Acknowledgements remove only the
 // submitted events. A page closed before its next save safely retries the batch.
 export function connectCoins({game, progress, trigger, read, pending, acknowledge,
-  repaint, freeSky, grantSky, applySky, settingsAnchor, storageOK}) {
+  repaint, freeSky, grantSky, applySky, settingsAnchor, storageOK, reconcile}) {
   const wallet = createCoinWallet(game);
   let account = null, running = false, rerun = false, channel;
   try { channel = new BroadcastChannel('games-chest.coins.' + game); } catch {}
   function update(next, notify = false) {
     if (next && account && next.revision < account.revision) return;
     account = next;
+    if (next?.issued) reconcile?.(next.issued);
     if (next?.owned.includes('sky')) grantSky();
     repaint();
     if (notify && next) channel?.postMessage(next.revision);

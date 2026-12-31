@@ -19,3 +19,5 @@
 .gc-coin-icon[data-frame=emerald] { box-shadow:0 0 0 3px #1f7654,0 0 0 5px #dca539 }
 .gc-coin-icon[data-frame=midnight] { outline:3px dotted #f8c64b; box-shadow:0 0 0 5px #242348; background:#242348 }
 .gc-theme-gallery .gc-gallery-offer { width:100% }
+.gc-coins-earned { margin-inline:.5em; font-weight:700; white-space:nowrap }
+.gc-coins .gc-coins-store:empty { display:none }

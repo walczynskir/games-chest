@@ -1,5 +1,5 @@
 import { validRules, rulesFor } from './engine.js?v=1.0.1';
-import { createClockStore } from './vendor/games-chest-ui/game-clock.js?v=1.46.0-3e15c0d925fe';
+import { createClockStore } from './vendor/games-chest-ui/game-clock.js?v=1.49.0-504ced2603ab';
 import { languages } from './strings.js?v=1.0.1';
 import { resume, snapshot, validId } from './session.js?v=1.0.1';
 

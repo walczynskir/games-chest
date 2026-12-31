@@ -7,12 +7,17 @@ const matchRates = {
 const solitaireRates = {
   'eight-aces':[52,100,200], 'grand-solitaire':[52,100,200], bisley:[26,75,125],
   demon:[26,75,125], 'flower-garden':[26,75,125], klondike:[26,75,125],
+  'king-albert':[26,75,125], 'wieczny-tulacz':[26,75,125], trojlistki:[26,75,125],
+  metternich:[24,75,125], 'joker-solitaire':[26,75,125], fundament:[26,75,125],
   'sir-tommy':[26,75,125], 'monte-carlo':[13,50,100], trojaczki:[9,50,100]
 };
 const games = new Set([...Object.keys(matchRates), ...Object.keys(solitaireRates),
   'ninety-one','fifteen-puzzle','sudoku','peg-solitaire','poker']);
 const prices = Object.freeze({sky:1000, emerald:500, midnight:1500});
 export const coinPrices = prices;
+export function coinRules(game) {
+  return matchRates[game]?.slice() ?? solitaireRates[game]?.slice();
+}
 
 export function coinAwards(game, id, facts) {
   if (!games.has(game) || typeof id !== 'string' || !id) throw Error('Invalid game or run');
@@ -64,7 +69,7 @@ function open(game) {
 // serializes both tabs, including the final ownership and funds checks.
 export function createCoinWallet(game) {
   if (!games.has(game)) throw Error('Invalid game');
-  async function commit({awards = [], buy, frame, freeSky = () => false, expected} = {}) {
+  async function commit({awards = [], buy, frame, freeSky = () => false, expected, exchange, canExchange, revision} = {}) {
     const db = await open(game);
     try {
       return await new Promise((resolve,reject) => {
@@ -88,6 +93,19 @@ export function createCoinWallet(game) {
           account.recent.length = Math.min(5, account.recent.length);
         }
         function settle() {
+          // Issued chips and the GC debit share one transaction. The room
+          // applies the difference from its saved watermark, including after a crash.
+          if (exchange) {
+            if (game !== 'poker' || buy || frame !== undefined || awards.length) throw Error('Invalid conversion');
+            if (account.revision !== revision || account.balance !== expected ||
+                account.balance < 200 || !canExchange?.()) outcome = 'stale';
+            else {
+              account.issued = (account.issued ?? 0) + 200;
+              if (!Number.isSafeInteger(account.issued)) throw Error('Invalid reserve');
+              change('chips', -200);
+              outcome = 'exchanged';
+            }
+          }
           if (buy) {
             if (!Object.hasOwn(prices,buy) || (buy === 'sky' && game === 'sudoku')) throw Error('Invalid purchase');
             if (account.owned.includes(buy) || (buy === 'sky' && freeSky())) outcome = 'owned';
@@ -104,7 +122,7 @@ export function createCoinWallet(game) {
             account.frame = frame;
             outcome = 'equipped';
           }
-          if (credited.length || outcome === 'purchased' || outcome === 'equipped') {
+          if (credited.length || outcome === 'exchanged' || outcome === 'purchased' || outcome === 'equipped') {
             account.revision++;
             store.put(account, 'account');
           }
