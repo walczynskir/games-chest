@@ -1,3 +1,7 @@
+## 1.27.0
+
+- Fundament dołącza do kategorii „Karciane” i „Pasjanse”.
+
 ## 1.26.0
 
 - Pasjans Dżokerowy dołącza do kategorii „Karciane” i „Pasjanse”.

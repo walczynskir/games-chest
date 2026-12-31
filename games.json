@@ -526,5 +526,25 @@
       "solitaire"
     ],
     "playMode": "solo"
+  },
+  {
+    "id": "fundament",
+    "url": "https://games-chest.com/fundament/",
+    "pl": "Fundament",
+    "en": "Fundament",
+    "de": "Fundament",
+    "es": "Fundament",
+    "fr": "Fundament",
+    "it": "Fundament",
+    "uk": "Фундамент",
+    "ar": "الأساس",
+    "hi": "फ़ुंडामेंट",
+    "zh-Hans": "基石接龙",
+    "icon": "fundament-v3.png",
+    "categories": [
+      "cards",
+      "solitaire"
+    ],
+    "playMode": "solo"
   }
 ]
