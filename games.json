@@ -506,5 +506,25 @@
       "solitaire"
     ],
     "playMode": "solo"
+  },
+  {
+    "id": "joker-solitaire",
+    "url": "https://games-chest.com/joker-solitaire/",
+    "pl": "Pasjans Dżokerowy",
+    "en": "Joker Solitaire",
+    "de": "Joker-Patience",
+    "es": "Solitario con comodines",
+    "fr": "Patience aux jokers",
+    "it": "Solitario con i jolly",
+    "uk": "Пасьянс із джокерами",
+    "ar": "سوليتير الجوكر",
+    "hi": "जोकर सॉलिटेयर",
+    "zh-Hans": "小丑接龙",
+    "icon": "joker-solitaire-v3.png",
+    "categories": [
+      "cards",
+      "solitaire"
+    ],
+    "playMode": "solo"
   }
 ]

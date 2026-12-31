@@ -1,3 +1,7 @@
+## 1.26.0
+
+- Pasjans Dżokerowy dołącza do kategorii „Karciane” i „Pasjanse”.
+
 ## 1.25.0
 
 - Metternich dołącza do kategorii „Karciane” i „Pasjanse” w dziesięciu językach.

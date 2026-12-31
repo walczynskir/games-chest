@@ -1,0 +1,139 @@
+body {
+  margin: 0;
+  background: var(--palette-bg);
+  color: var(--palette-ink);
+  font: 1rem/1.45 system-ui, sans-serif;
+}
+:root[data-large-text] body { font-size: 1.125rem; }
+#help-dialog [data-gc-suit] { display: inline-block; white-space: nowrap; }
+#new-game-dialog .gc-new-game-dialog__option { display: flex; align-items: center; gap: .6em; padding: .5em; }
+#brand img { flex: none; border-radius: 19%; }
+.gc-game-page { --gc-page-max-width: 1190px; --gc-page-fullscreen-gap: 8px; }
+#board { background: var(--palette-paper); }
+[data-scenic-reward] #board { background: color-mix(in srgb, var(--palette-paper) 72%, transparent); }
+#log { max-width: 24em; margin: auto; }
+#log { padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+#log li { padding: .5em; border-bottom: 1px solid var(--palette-line); }
+#log [aria-current] { background: var(--palette-wash); font-weight: bold; }
+
+.gc-game-page:not([data-gc-page-fullscreen]) #board {
+  height: clamp(440px, 51vw, 630px);
+}
+/* Resolve dimensions on the felt before entering the individual piles. */
+@property --joker-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 3px;
+}
+#felt {
+  --felt-inset: clamp(7px, 1.6vmin, 16px);
+  --joker-gap: clamp(3px, .7cqw, 9px);
+  --gc-slot-ink: var(--guide-ink, var(--palette-ink));
+  border: 1px solid var(--palette-line);
+  box-shadow: inset 0 2px 9px #0002;
+  gap: var(--joker-gap);
+}
+.gc-solitaire-panel__felt {
+  grid-template: auto minmax(0, 1fr) / repeat(10, minmax(0, 1fr));
+}
+:is([data-theme="classic"],[data-theme="navy"],[data-scenic-reward]) #felt { --guide-ink: white; }
+#table, #supply {
+  --gc-grid-cell: calc((100cqw - 9 * var(--joker-gap)) / 10);
+  --gc-grid-row: calc(100cqh - 2 * var(--joker-gap) - 1px);
+  --gc-grid-edges: 15;
+}
+#table { display: contents; }
+#columns, #bases, #supply {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  gap: var(--joker-gap);
+  direction: ltr;
+}
+#columns {
+  grid-area: 2 / 1 / 3 / -1;
+  grid-template: minmax(0, 1fr) / repeat(10, minmax(0, 1fr));
+  border-top: 1px solid #ffffff55;
+  padding-top: var(--joker-gap);
+}
+#bases {
+  grid-area: 1 / 1 / 2 / 5;
+  height: var(--gc-grid-card-height);
+  grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr));
+}
+:where(#supply) { grid-area: 1 / 9 / 2 / -1; }
+#supply {
+  grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.joker-solitaire-preview { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2%; padding: 7% 5%; }
+.joker-solitaire-preview .gc-solitaire-pile { min-height: 100%; }
+
+/* A star marks an unassigned joker. The cap replaces the suit pip.
+   Once played, the rank and ink show the missing card. */
+.gc-playing-card[data-state="joker"] .gc-pc-mark svg {
+  background: url(jester.svg) center / contain no-repeat;
+}
+.gc-playing-card[data-state="joker"] .gc-pc-mark svg path { visibility: hidden; }
+.gc-playing-card[data-state="joker"] .gc-pc-mark b { font-family: system-ui, sans-serif; }
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(495px, 146vw, 820px); }
+}
+@container gc-solitaire-play (aspect-ratio < 1.09) {
+  #felt {
+    --felt-inset: clamp(6px, 1.3vmin, 16px);
+    --joker-gap: clamp(3px, .7cqw, 9px);
+    grid-template: auto minmax(0, 1fr) / repeat(6, minmax(0, 1fr));
+  }
+  #table, #supply {
+    --gc-grid-cell: calc((100cqw - 5 * var(--joker-gap)) / 6);
+    --gc-grid-row: calc((100cqh - 5 * var(--joker-gap) - 1px) / 2);
+    --gc-grid-card: min(var(--gc-grid-cell), var(--gc-grid-row) / 3.2);
+  }
+  #supply { grid-column: 5 / 7; height: var(--gc-grid-card-height); }
+  #columns {
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+    row-gap: calc(2 * var(--joker-gap));
+  }
+}
+/* The shared panel moves the reserve to the preferred physical side. */
+@media (orientation: landscape) and (max-height: 560px) {
+  body[data-gc-page-orientation="landscape"] {
+    .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(310px, 54vw, 410px); }
+    #felt { --felt-inset: 6px; --joker-gap: 3px; }
+    #table, #supply {
+      --gc-grid-cell: calc((100cqw - 12 * var(--joker-gap)) / 13);
+      --gc-grid-row: calc(100cqh - var(--joker-gap));
+      --gc-grid-card: min(var(--gc-grid-cell), var(--gc-grid-row) / 2.98);
+    }
+    #table {
+      display: grid;
+      min-height: 0;
+      min-width: 0;
+      grid-template: minmax(0, 1fr) / calc(2 * var(--gc-grid-card) + var(--joker-gap)) minmax(0, 1fr);
+      gap: var(--joker-gap);
+    }
+    #bases {
+      grid-area: 1 / 1;
+      grid-template: repeat(2, var(--gc-grid-card-height)) / repeat(2, minmax(0, 1fr));
+      height: auto;
+      align-content: space-evenly;
+    }
+    #columns {
+      grid-area: 1 / 2;
+      grid-template: minmax(0, 1fr) / repeat(10, minmax(0, 1fr));
+      padding: 0;
+      border: 0;
+    }
+    :where(#supply) { grid-area: auto; }
+    #supply {
+      height: auto;
+      width: var(--gc-grid-card);
+      grid-template: repeat(2, var(--gc-grid-card-height)) / minmax(0, 1fr);
+      align-content: space-evenly;
+    }
+  }
+}
