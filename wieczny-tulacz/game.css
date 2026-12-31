@@ -58,15 +58,16 @@ body {
 }
 .rotate-card {
   position: absolute;
-  inset: -4px -3px auto auto;
+  inset: -2px -3px auto auto;
   display: grid;
   place-items: center;
-  font: bold clamp(18px, 32cqw, 32px)/1 system-ui;
-  width: 1.32em;
+  font: bold clamp(12px, .39em, 26px)/1 system-ui;
+  width: 1.30em;
+  box-sizing: border-box;
   aspect-ratio: 1;
   background: var(--palette-primary-bg);
   color: var(--palette-primary-ink);
-  border: 2px solid currentColor;
+  border: 1px solid currentColor;
   border-radius: 50%;
   box-shadow: 0 2px 4px #0004;
 }

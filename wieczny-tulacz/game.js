@@ -1,10 +1,10 @@
-import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.40.0-2f03061e4d5e';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.40.0-2f03061e4d5e';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.40.0-2f03061e4d5e';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.40.0-2f03061e4d5e';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.40.0-2f03061e4d5e';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.40.0-2f03061e4d5e';
-import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.40.0-2f03061e4d5e';
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.43.0-9c4566e815ea';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.43.0-9c4566e815ea';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.43.0-9c4566e815ea';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.43.0-9c4566e815ea';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.43.0-9c4566e815ea';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.43.0-9c4566e815ea';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.43.0-9c4566e815ea';
 import { cardName, copy, languages } from './strings.js';
 import {
   suits, suit, rank, columns, canRotate, deal, move, accepts, targets, largest, outcome, rulesFor, finishPlan,
