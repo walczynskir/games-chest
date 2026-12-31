@@ -466,5 +466,25 @@
       "solitaire"
     ],
     "playMode": "solo"
+  },
+  {
+    "id": "trojlistki",
+    "url": "https://games-chest.com/trojlistki/",
+    "pl": "Trójlistki",
+    "en": "Trefoils",
+    "de": "Kleeblätter",
+    "es": "Tréboles",
+    "fr": "Trèfles",
+    "it": "Trifogli",
+    "uk": "Трилисники",
+    "ar": "أوراق البرسيم",
+    "hi": "तिपतिया घास",
+    "zh-Hans": "三叶草",
+    "icon": "trojlistki-v3.png",
+    "categories": [
+      "cards",
+      "solitaire"
+    ],
+    "playMode": "solo"
   }
 ]

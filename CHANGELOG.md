@@ -1,3 +1,7 @@
+## 1.24.0
+
+- Trójlistki dołączają do kategorii „Karciane” i „Pasjanse”.
+
 ## 1.23.0
 
 - Wieczny Tułacz dołącza do kategorii „Karciane” i „Pasjanse”.
