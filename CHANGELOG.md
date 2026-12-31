@@ -1,3 +1,7 @@
+## 1.25.0
+
+- Metternich dołącza do kategorii „Karciane” i „Pasjanse” w dziesięciu językach.
+
 ## 1.24.0
 
 - Trójlistki dołączają do kategorii „Karciane” i „Pasjanse”.

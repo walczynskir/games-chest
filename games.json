@@ -486,5 +486,25 @@
       "solitaire"
     ],
     "playMode": "solo"
+  },
+  {
+    "id": "metternich",
+    "url": "https://games-chest.com/metternich/",
+    "pl": "Metternich",
+    "en": "Metternich",
+    "de": "Metternich",
+    "es": "Metternich",
+    "fr": "Metternich",
+    "it": "Metternich",
+    "uk": "Меттерніх",
+    "ar": "مترنيخ",
+    "hi": "मेटरनिख",
+    "zh-Hans": "梅特涅",
+    "icon": "metternich-v3.png",
+    "categories": [
+      "cards",
+      "solitaire"
+    ],
+    "playMode": "solo"
   }
 ]
