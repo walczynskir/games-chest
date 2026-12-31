@@ -1,5 +1,5 @@
 import { validRules, rulesFor } from './engine.js?v=1.0.1';
-import { createClockStore } from './vendor/games-chest-ui/game-clock.js?v=1.38.0-8b713c00dcc4';
+import { createClockStore } from './vendor/games-chest-ui/game-clock.js?v=1.46.0-3e15c0d925fe';
 import { languages } from './strings.js?v=1.0.1';
 import { resume, snapshot, validId } from './session.js?v=1.0.1';
 
@@ -39,16 +39,17 @@ export function restore() {
   };
   const game = resume(saved.match);
   const timing = game.id === saved.match?.id ? saved.timing : null;
-  return { game, preferences, progress, timing, resumed: game.id === saved.match?.id };
+  const pendingGC = Array.isArray(saved.pendingGC) ? saved.pendingGC : [];
+  return { game, preferences, progress, timing, pendingGC, resumed: game.id === saved.match?.id };
 }
 
-export function persist(game, preferences, progress, timing) {
+export function persist(game, preferences, progress, timing, pendingGC = []) {
   const key = storageKey + '.progress';
   const previous = localStorage.getItem(key);
   const next = JSON.stringify(progress);
   if (next !== previous) localStorage.setItem(key, next);
   try {
-    clockStore.write({ preferences, match: snapshot(game) }, timing);
+    clockStore.write({ preferences, match: snapshot(game), ...(pendingGC.length ? {pendingGC} : {}) }, timing);
   } catch (error) {
     // A failed new deal must not charge a loss against the still-active game.
     if (previous !== next) {

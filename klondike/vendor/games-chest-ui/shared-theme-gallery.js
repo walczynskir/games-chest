@@ -163,6 +163,7 @@
       }
     }, { root: view.body, rootMargin: '64px 0px' }) : null;
     view.previewObserver = observer;
+    dialog.querySelectorAll('.gc-gallery-offer').forEach(button=>button.remove());
     const tile = entry => {
       const row = text('li');
       const button = text('button', '', 'gc-gallery-tile');
@@ -217,6 +218,16 @@
         choose(entry.id);
       };
       row.append(button);
+      if (isLocked && entry.reward?.action) {
+        const { label, open } = entry.reward.action;
+        const offer = text('button', name + ' · ' + label, 'gc-dialog-button gc-gallery-offer');
+        offer.type = 'button';
+        offer.onclick = () => {
+          dialog.addEventListener('close', () => open(), { once:true });
+          dialog.close();
+        };
+        view.rewards.after(offer);
+      }
       return row;
     };
     view.ordinary.replaceChildren(...ordered.map(tile));

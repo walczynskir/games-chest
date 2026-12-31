@@ -1,10 +1,12 @@
-import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.38.0-8b713c00dcc4';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.38.0-8b713c00dcc4';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.38.0-8b713c00dcc4';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.38.0-8b713c00dcc4';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.38.0-8b713c00dcc4';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.38.0-8b713c00dcc4';
-import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.38.0-8b713c00dcc4';
+import { coinAwards } from './vendor/games-chest-ui/chest-coins.js?v=1.46.0-3e15c0d925fe';
+import { connectCoins } from './vendor/games-chest-ui/chest-coins-view.js?v=1.46.0-3e15c0d925fe';
+import { mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.46.0-3e15c0d925fe';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.46.0-3e15c0d925fe';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.46.0-3e15c0d925fe';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.46.0-3e15c0d925fe';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.46.0-3e15c0d925fe';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.46.0-3e15c0d925fe';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.46.0-3e15c0d925fe';
 import { cardName, copy } from './strings.js?v=1.0.1';
 import {
   suits, suit, rank, columns, bases, STOCK, WASTE, canRecycle, baseSuit,
@@ -12,7 +14,7 @@ import {
 } from './engine.js?v=1.0.1';
 import { newMatch, resume, act, navigate } from './session.js?v=1.0.1';
 import { mergeProgress, updateRewards } from './progress.js?v=1.0.1';
-import { storageKey, schema, persist, restore, checkpoint, parseBackup } from './storage.js?v=1.0.1';
+import { storageKey, schema, persist, restore, checkpoint, parseBackup } from './storage.js?v=1.8.0';
 
 const byId = id => document.getElementById(id);
 const root = document.documentElement;
@@ -23,7 +25,9 @@ const gallery = GamesChestThemeGallery;
 const { standardIds, scenicIds } = gallery.catalogue;
 const themeIds = [...standardIds, ...scenicIds];
 bindGamePageOrientation(document.body);
-let { game, preferences, progress, timing, resumed } = restore();
+let { game, preferences, progress, timing, pendingGC, resumed } = restore();
+let coins, creditedMove;
+let previousCount = collected(game);
 let stats = updateRewards(progress);
 let selected = null;
 let fullscreen = false;
@@ -55,8 +59,9 @@ const clockRow = clockHost.parentElement;
 
 function save() {
   try {
-    persist(game, preferences, progress, clock.snapshot());
+    persist(game, preferences, progress, clock.snapshot(), pendingGC);
     saveFailed = false;
+    if (pendingGC.length) coins?.sync();
   } catch { saveFailed = true; }
 }
 function changePreferences(changes) {
@@ -88,7 +93,7 @@ const settings = mountSettingsDialog(byId('settings'), {
   opener: byId('settings-button'),
   sharedWindow: true,
   restoreFocus: () => GamesChestToolbar.focus(byId('settings-button')),
-  backupScope: language => copy[language].backupHint,
+  backupScope: language => copy[language].backupHint + ' ' + (coins?.scope() ?? ''),
   undoRedo: { read: () => preferences.undo, write: undo => changePreferences({ undo }),
     description: language => copy[language].undoHelp },
 });
@@ -199,6 +204,7 @@ function draw() {
   const prompt = selected ? (possible.length ? 'land' : 'blocked') :
     game.piles[STOCK].length ? 'choose' : recycle ? 'again' : 'chooseCard';
   byId('instructions').textContent = text[result === 'won' ? 'win' : result === 'lost' ? 'noJumps' : prompt];
+  showAward();
   for (const [i, pile] of game.piles.entries()) {
     const column = columns.includes(i);
     const foundation = bases.includes(i);
@@ -255,7 +261,8 @@ function themes() {
     const reward = stats.rewards[id];
     return { id, label: gallery.catalogue.name(id, preferences.language),
       available: !reward || progress.unlocked.includes(id),
-      reward: reward && { goal: reward.goal, count: reward.count, description: text[reward.label] } };
+      reward: reward && { goal: reward.goal, count: reward.count, description: text[reward.label],
+        action: id === 'starry-sky' ? coins?.offer() : undefined } };
   });
 }
 const updateTheme = gallery.mountTrigger(byId('theme'), {
@@ -308,13 +315,14 @@ function restart(rules = preferences.rules, repeat = false) {
   const nextPreferences = { ...preferences, rules };
   if (pending()) nextProgress.results[game.id] = 'interrupted';
   try {
-    persist(next, nextPreferences, nextProgress, null);
+    persist(next, nextPreferences, nextProgress, null, pendingGC);
   } catch {
     saveFailed = true;
     byId('instructions').textContent = byId('save-note').textContent = labels().saveError;
     return;
   }
   game = next;
+  previousCount = 0;
   preferences = nextPreferences;
   progress = nextProgress;
   stats = updateRewards(progress);
@@ -330,12 +338,21 @@ function showDeal() {
   });
 }
 
-function commit() {
+function commit(mode) {
   stack.reset();
   selected = null;
   const result = outcome(game);
   if (game.moves.length) clock.start();
   if (result) clock.finish();
+  const count = collected(game);
+  creditedMove = null;
+  if (mode === 'move' && ((previousCount < 26 && count >= 26) || result === 'won')) {
+    // A replay creates a new statistics ID but retains the original cards and rules.
+    const id = game.rules.draw + '/' + game.cards.join(',');
+    const awards = coinAwards(storageKey, id, {progress:count, won:result === 'won'});
+    pendingGC.push(...awards.filter(event => event.event !== 'milestone' || previousCount < 26));
+  }
+  previousCount = count;
   recordResult(result);
   save();
   render();
@@ -384,7 +401,7 @@ function transition(mode, [from, to, count] = [], origins) {
     add(game.piles[source].at(-1), dest, 1, source);
     act(game, ...step);
   }
-  const result = commit();
+  const result = commit(mode);
   lastFocus = topCard(to ?? flights.at(-1).dest);
   if (mode === 'move' && !result) focusCard(turn ? STOCK : to);
   motion.playSolitaire(flights.map(({ from, dest, depth, under, flip }) => ({
@@ -477,6 +494,22 @@ function introduction(text) {
   return [text.rules, text.playHelp, drawSentence(text), text.unlimitedHelp].join(' ');
 }
 
+function paintProgress() {
+  const text = labels();
+  const next = themes().find(entry => !entry.available);
+  renderProgress({
+    coins: coins?.render(),
+    language: preferences.language, primary: { kind: 'completed', count: stats.completed },
+    solitaire: () => ({
+      outcomes: Object.values(progress.results).map(result => result === 'won' ? 'win' : 'loss'),
+      lossLabel: text.losses,
+      extraMetrics: [[text.attempts, stats.completed]],
+    }),
+    rewards: { total: scenicIds.length, unlocked: progress.unlocked.length,
+      next: next && { name: next.label, ...next.reward, detail: next.reward.description } },
+  });
+}
+
 function render() {
   const text = labels();
   root.lang = preferences.language;
@@ -519,17 +552,7 @@ function render() {
   byId('theme').querySelector('.gc-theme-swatch').dataset.gcPalette = preferences.theme;
   updateNewGame({ label: text.newGame, optionsLabel: text.gameOptions, confirmStart: pending() });
   renderHelp({ heading: text.help, closeLabel: text.close });
-  const next = themes().find(entry => !entry.available);
-  renderProgress({
-    language: preferences.language, primary: { kind: 'completed', count: stats.completed },
-    solitaire: () => ({
-      outcomes: Object.values(progress.results).map(result => result === 'won' ? 'win' : 'loss'),
-      lossLabel: text.losses,
-      extraMetrics: [[text.attempts, stats.completed]],
-    }),
-    rewards: { total: scenicIds.length, unlocked: progress.unlocked.length,
-      next: next && { name: next.label, ...next.reward, detail: next.reward.description } },
-  });
+  paintProgress();
   settings.render(preferences.language);
   if (backupMessage) status.textContent = text[backupMessage];
   settings.showSaveResult(!saveFailed, { scroll: false });
@@ -597,9 +620,47 @@ file.addEventListener('change', async () => {
     showBackupMessage(({ game: 'backupGame', version: 'backupVersion' })[error.code] ?? 'backupError');
   } finally { file.value = ''; }
 });
+const sky = 'starry-sky';
+coins = connectCoins({
+  game:storageKey, progress:byId('progress'), trigger:byId('my-progress'),
+  settingsAnchor:document.querySelector('[data-gc-settings-undo]'),
+  storageOK:()=>!saveFailed, repaint:paintProgress,
+  applySky:()=>changePreferences({theme:sky,contrast:false}),
+  freeSky:()=>progress.unlocked.includes(sky) ||
+    JSON.parse(localStorage.getItem(storageKey+'.progress'))?.unlocked?.includes(sky),
+  grantSky() { if (!progress.unlocked.includes(sky)) progress.unlocked.push(sky); },
+  pending:()=>pendingGC,
+  acknowledge(batch, credited) {
+    pendingGC = pendingGC.filter(item=>!batch.includes(item));
+    const key = game.rules.draw + '/' + game.cards.join(',');
+    const earned = credited.filter(item=>item.id===key).reduce((sum,item)=>sum+item.amount,0);
+    if (earned) {
+      creditedMove = {cursor:game.cursor, earned};
+      showAward();
+    }
+  },
+  read() {
+    const text = labels();
+    const reward = stats.rewards[sky];
+    const n = value => new Intl.NumberFormat(preferences.language).format(value);
+    return {
+      language:preferences.language, gameName:text.title,
+      rules:[[text.bases+' · '+n(26),75],[text.wins,125]],
+      sky:{name:gallery.catalogue.name(sky,preferences.language), owned:progress.unlocked.includes(sky),
+        active:preferences.theme===sky && !preferences.contrast,
+        goal:text.wins+' '+n(Math.min(reward.count,reward.goal))+'/'+n(reward.goal)}
+    };
+  }
+});
+function showAward() {
+  if (!creditedMove || creditedMove.cursor !== game.cursor) return;
+  const amount = new Intl.NumberFormat(preferences.language).format(creditedMove.earned);
+  byId('instructions').append(' · +'+amount+' GC');
+}
 recordResult(outcome(game));
 save();
 render();
+coins.sync();
 GamesChestWelcome.mount({
   game: storageKey,
   destination: byId('settings').querySelector('.settings-body'),
