@@ -1,5 +1,5 @@
 import { accepts, BASE, columns, outcome, STOCK } from './engine.js';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.49.0-504ced2603ab';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.50.0-cd758626218a';
 
 export function mountBoard({ felt, current, labels, card, move, motion }) {
   const meter = document.getElementById('meter');
