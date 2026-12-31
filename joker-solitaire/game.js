@@ -113,12 +113,13 @@ const faces = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
 function card(id, state = game) {
   if (joker(id)) {
     const wild = state.wild[id];
-    const index = wild ? indexName(faces[wild.rank - 1]) : '★';
+    const value = wild && faces[wild.rank - 1];
+    const index = wild ? indexName(value) : '★';
     const color = wild ? (wild.red ? labels().red : labels().black) : '';
-    // The shared renderer uses suit for ink. The joker has its own emblem
-    // instead of a suit, also in the viewer, drag preview and flights.
-    return { id, rank: 'joker', state: 'joker', index, suit: wild?.red ? '♥' : '♠',
+    const face = { id, rank: 'joker', index,
       label: [labels().joker, id - 51, color, wild ? index : ''].filter(Boolean).join(' ') };
+    if (wild) face.represents = { rank: value, color: wild.red ? 'red' : 'black' };
+    return face;
   }
   const value = faces[rank(id) - 1];
   const index = indexName(value);

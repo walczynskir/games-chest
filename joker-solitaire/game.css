@@ -71,14 +71,6 @@ body {
 .joker-solitaire-preview { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2%; padding: 7% 5%; }
 .joker-solitaire-preview .gc-solitaire-pile { min-height: 100%; }
 
-/* A star marks an unassigned joker. The cap replaces the suit pip.
-   Once played, the rank and ink show the missing card. */
-.gc-playing-card[data-state="joker"] .gc-pc-mark svg {
-  background: url(jester.svg) center / contain no-repeat;
-}
-.gc-playing-card[data-state="joker"] .gc-pc-mark svg path { visibility: hidden; }
-.gc-playing-card[data-state="joker"] .gc-pc-mark b { font-family: system-ui, sans-serif; }
-
 @media (max-width: 900px) and (orientation: portrait) {
   .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(495px, 146vw, 820px); }
 }

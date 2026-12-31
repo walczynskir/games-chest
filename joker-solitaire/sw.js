@@ -1,5 +1,5 @@
-const release = "1.1.0";
-const revision = "e8ceb7cdf0b6c44a58a5cfa7417d395081f76a42661a8539d8ab96fd5db2447e";
+const release = "1.1.1";
+const revision = "3e868b6650167d13318723c1456042cc255f41fccd928e758cb83d170f8841e3";
 const files = [
   "UI-NOTICES.md",
   "apple-touch-icon.png",
@@ -14,7 +14,6 @@ const files = [
   "icon-512.png",
   "icon-maskable.png",
   "index.html",
-  "jester.svg",
   "logo.svg",
   "manifest-ar.webmanifest",
   "manifest-de.webmanifest",
