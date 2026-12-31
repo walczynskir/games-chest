@@ -1,5 +1,5 @@
-const release = "1.0.0";
-const revision = "6a7b1043d04ea2af2e6a6ac9bef987e226342e7a8e4ddc6bb7b6a457fcb4c251";
+const release = "1.0.1";
+const revision = "0e62051fd1aa92159f7e012de26eaf68a31a9f352be2b6a1e56ab9ac35997204";
 const files = [
   "UI-NOTICES.md",
   "apple-touch-icon.png",
@@ -99,11 +99,13 @@ const files = [
   "vendor/games-chest-ui/games-chest/gomoku-icon.png",
   "vendor/games-chest-ui/games-chest/grand-solitaire-icon.png",
   "vendor/games-chest-ui/games-chest/grand-solitaire-v3.png",
+  "vendor/games-chest-ui/games-chest/joker-solitaire-v3.png",
   "vendor/games-chest-ui/games-chest/kierki-icon.png",
   "vendor/games-chest-ui/games-chest/kierki-v3.png",
   "vendor/games-chest-ui/games-chest/king-albert-v3.png",
   "vendor/games-chest-ui/games-chest/klondike-icon.png",
   "vendor/games-chest-ui/games-chest/klondike-v3.png",
+  "vendor/games-chest-ui/games-chest/metternich-v3.png",
   "vendor/games-chest-ui/games-chest/monte-carlo-icon.png",
   "vendor/games-chest-ui/games-chest/monte-carlo-v3.png",
   "vendor/games-chest-ui/games-chest/ninety-one-v3.png",
@@ -117,6 +119,7 @@ const files = [
   "vendor/games-chest-ui/games-chest/sudoku-logo.svg",
   "vendor/games-chest-ui/games-chest/sudoku-v3.png",
   "vendor/games-chest-ui/games-chest/trojaczki-v3.png",
+  "vendor/games-chest-ui/games-chest/trojlistki-v3.png",
   "vendor/games-chest-ui/games-chest/tysiac-icon.svg",
   "vendor/games-chest-ui/games-chest/tysiac-v3.png",
   "vendor/games-chest-ui/games-chest/wieczny-tulacz-v3.png",
