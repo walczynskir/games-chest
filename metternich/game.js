@@ -122,12 +122,13 @@ function preview(entry) {
   scene.className = 'gc-theme-preview-scene metternich-preview';
   scene.dataset.gcPalette = entry.id;
   scene.dir = 'ltr';
-  for (const [i, ids] of [[3, 1], [6], [8, 16], [11], [17, 15], [21], [24], [37]].entries()) {
+  // Figure 241, from the left side over the arch, then the lower pair and base.
+  for (const [i, id] of [30, 39, 0, 22, 28, 19, 38, 25].entries()) {
     const pile = document.createElement('span');
     pile.dataset.pile = i;
     const base = i === BASE;
     GamesChestSolitaireLayout.renderPile(pile, {
-      cards: ids.map(card), kind: base ? 'foundation' : 'tableau',
+      cards: [card(id)], kind: base ? 'foundation' : 'tableau',
       label: base ? labels().base : labels().column,
     });
     scene.append(pile);
