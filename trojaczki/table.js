@@ -1,4 +1,4 @@
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.51.0-305997c5930b';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.51.1-7352a0d09184';
 import { suits, suit, rank, accepts, triples, outcome } from './engine.js?v=1.0.0';
 import { cardName } from './strings.js?v=1.0.0';
 
